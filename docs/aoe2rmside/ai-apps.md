@@ -139,7 +139,8 @@ After you answer, tell the app to continue.
   settings stay as they are, including a kept seed.
 - **Showing a map:** when you ask the app to show you a map, it runs as your
   own Run does. Settings it suggests are set in the Run menu, and Output says
-  that they were set by the app.
+  that they were set by the app. The app can set the same lobby settings as
+  the Run menu, **Team Together** and **Team Positions** included.
 - **Pictures:** the app can look at the whole map, an area, a player's base,
   all bases side by side, two maps side by side, or the preview as you see
   it, in **Minimap colors**, **Texture colors** or the preview's own look.

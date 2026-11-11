@@ -117,7 +117,8 @@ below it form one box: while generation is on, the button shows a check mark
 and the whole box has a stronger fill. Clicking the icon itself also turns
 generation on (see below). The IDE draws a
 512×512 image from the generated map: the terrain, cliffs, trees, gold and
-stone, and a marker for each player's start. Other objects are left out, like
+stone, walls and gates, relics, the monument of a King of the Hill game, and
+a marker for each player's start. Other objects are left out, like
 in the game's own map icons, unless you turn on **Minimap objects** (below).
 The icon you see is the icon that is saved and deployed.
 
@@ -151,8 +152,9 @@ bottom-left corner of the enlarged icon change how it is drawn:
   (the default), like the preview's
   [Look](preview.md#perspective-and-look).
 - **Minimap objects** draws the objects as small squares, like the preview's
-  [Minimap objects](preview.md#minimap-objects). While it is on, the trees
-  and gold-and-stone graphics are switched off. The Town Center marks (small
+  [Minimap objects](preview.md#minimap-objects). While it is on, the trees,
+  gold-and-stone, wall, and relic and monument graphics are switched off, and
+  walls are drawn as squares too. The Town Center marks (small
   domed halls) are only drawn when the spawn markers are hidden.
 - The elevation button cycles through **Elevation off**, **Terrain relief**
   and **3D elevation** (the default), like the preview's
@@ -168,7 +170,8 @@ Below the enlarged icon you can also:
   The size next to it sets how large the markers are, as a share of the map
   width (with Minimap objects and no spawn markers, it sizes the Town Center
   marks instead);
-- choose how trees, and gold and stone, are drawn (below).
+- choose how trees, gold and stone, walls, and relics and monuments are drawn
+  (below).
 
 All choices are remembered for the next icon.
 
@@ -180,10 +183,12 @@ only; your own file is not changed.
 
 ### Trees, gold and stone
 
-The last two buttons below the enlarged icon are **Show trees** and
-**Show gold and stone**. Click one to show or hide that kind of graphic. The
+The last four buttons below the enlarged icon are **Show trees**, **Show
+gold and stone**, **Show walls** and **Show relics and monuments**. Click one
+to show or hide that kind of graphic; all four are on by default. The
 graphics are drawn for AoE2RMSIDE in the style of the game's map icons; they
-are not taken from the game.
+are not taken from the game. Walls, and relics and monuments, are described
+[below](#walls-relics-and-monuments).
 
 - **Trees** are drawn in groups. Each group shows the tree kind that grows
   there most, for example pine, palm or snow pine, or a plain tree when
@@ -191,8 +196,8 @@ are not taken from the game.
 - **Gold and stone**: each pile of mines is drawn as one graphic at its
   middle, a larger one for piles of five tiles or more.
 
-The narrow arrow next to each button opens a small menu with the same three
-controls for that kind:
+The narrow arrow next to the trees and the gold and stone buttons opens a
+small menu with the same three controls for that kind:
 
 - an amount slider from **Fewer** to **More**. At **More**, nearly every
   object gets its own graphic. Toward **Fewer**, nearby groups merge, and at
@@ -212,6 +217,24 @@ own size. Spawn markers are moved inward too, but never left out.
 
 ![The tree options of the map icon](images/map-icon-art-options.png)
 
+### Walls, relics and monuments
+
+- **Walls** are drawn as connected lines: stone walls in gray and palisades
+  in wood, with a strip in the owner's color. Ends and corners get square
+  towers, and gates get two turrets with flags in the owner's color. A
+  corner tile the map leaves open is drawn as one closed corner.
+- **Relics**: every relic gets a small relic picture.
+- **Monument**: when the game mode is King of the Hill, a monument is drawn
+  at the centre of the hill, where the game adds it. The King of the Hill
+  game mode modifier draws no monument, and neither does a monument your
+  script places itself.
+
+The arrow next to **Show walls** (**Wall options**) and next to **Show
+relics and monuments** (**Relic and monument options**) opens a size slider
+from **Smaller** to **Larger**. For walls, it sets how thick they are and how
+large their towers are. Relics and monuments are drawn over every other
+graphic except the spawn markers.
+
 !!! tip "Give your map a unique file name"
     If your map has the same file name as one of the game's own maps, the game
     may show the built-in map's icon instead of yours.
@@ -224,7 +247,8 @@ from the preview. It saves you from setting up the lobby by hand each time.
 ### What you need
 
 - A linked game folder.
-- AoE2Control **1.1.0 or newer**, installed separately. AoE2RMSIDE does not
+- AoE2Control **1.1.0 or newer**, installed separately, and **1.1.5 or
+  newer** for game version 101.103.57257.0. AoE2RMSIDE does not
   include it. Saxons, Varangians and Danes need AoE2Control **1.1.1 or
   newer** and a game version that has them. The lobby options (game mode
   modifiers, Turbo, Full tech tree, Antiquity and Solid farms) need
@@ -237,6 +261,9 @@ from the preview. It saves you from setting up the lobby by hand each time.
   [Which game versions are supported?](faq.md#game-versions-and-compatibility)).
   Other versions are refused with "This game version is not supported for
   live testing."
+- **Team Together** on whenever **Team Positions** is on. Team Positions
+  alone is a preview setting; a live test with it stops with "Live tests
+  need Team Together when Team Positions is on."
 
 ### Set it up
 

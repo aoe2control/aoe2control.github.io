@@ -158,10 +158,16 @@ is generated with:
 - **Configure players:** each player's color, civilization, team, and whether
   the player is a computer player (this defines `AI_PLAYERS` for your script).
   The civilization list follows the preview game version: Saxons, Varangians
-  and Danes appear only for 101.103.54800.0. If you switch to a
+  and Danes appear only for 101.103.54800.0 and 101.103.57257.0. If you switch to a
   version without your chosen civilization, that player previews as Random.
-- **Game mode**, **Starting resources**, **Starting age**, **Ending age** and
-  **Position policy** (random positions, fixed positions or team together).
+- **Game mode**, **Starting resources**, **Starting age** and **Ending age**.
+- **Team Together** and **Team Positions**, the lobby's two position
+  options, as two checkboxes. Team Together places each team's players next
+  to each other. Team Positions places them in color order; without Team
+  Together, players are placed at random, but the script still sees
+  `TEAM_POSITIONS`, so you can preview scripts that check it. Settings saved
+  by an older version carry over: fixed positions became both boxes on, and
+  team together became Team Together alone.
 - **Lobby options** (the sliders button before the game mode): the game mode
   modifiers **Empire Wars**, **Sudden Death**, **Regicide** and **King of the
   Hill**, which the game adds on top of the game mode, and **Turbo**, **Full

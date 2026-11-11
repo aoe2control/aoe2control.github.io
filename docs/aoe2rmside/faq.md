@@ -13,6 +13,7 @@ Click a question to open the answer.
 
     - **101.103.48987.0**
     - **101.103.54800.0**
+    - **101.103.57257.0**
 
     It ships everything the preview needs for the verified versions, so it
     also works without the game. Without a linked game, the newest verified
@@ -369,7 +370,7 @@ advice.
     Saxons, Varangians and Danes need AoE2Control 1.1.1 or newer; 1.1.0
     cannot start a match with them. Select AoE2Control 1.1.1 or newer with
     **Select AoE2Control**, or choose another civilization. The game must
-    also be version 101.103.54800.0.
+    also be version 101.103.54800.0 or 101.103.57257.0.
 
 ??? question "Live test: the game stopped answering while the match started."
     The game stops answering while it shows a message, such as a script
