@@ -613,6 +613,16 @@ checked and indented like a multi-line one, and Enter after it adds no second
   one, a message says why and offers a **Save As…** link that saves an
   editable copy. **Clone for Editing** in **File → Browse Installed Maps…**
   copies a map together with its include files.
+- The local mod folder `random-map-scripts`, where many scripters keep their
+  maps and edit them in place, is always editable, and AoE2RMSIDE never
+  deploys into it.
+- **File → Write Protection** (shown while a game folder is linked) turns
+  the read-only protection off for **Protect Game Folder** or **Protect Mod
+  Folders**. Each asks first and explains the risks: game and mod updates
+  can replace your changes without asking, and a changed official map can
+  make multiplayer games go out of sync. Open files follow the change at
+  once. The mod AoE2RMSIDE
+  uses for live tests stays read-only.
 
 ## External language servers
 

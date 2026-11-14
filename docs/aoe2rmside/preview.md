@@ -59,7 +59,8 @@ and menus, set **Background blur** to **Blurred** in the Theme panel (see
 ## Perspective and look
 
 The map tools at the bottom left of the preview start with three buttons that
-decide how the map is drawn: **Perspective**, **Look** and **Tile grid**.
+decide how the map is drawn: **Perspective**, **Look**, **Tile grid** and
+**Ruler**.
 AoE2RMSIDE remembers all three, also after a restart. Point at any map tool
 to see its tooltip at once; after a click, the tooltip names the new state.
 
@@ -117,9 +118,21 @@ Walls run up to a gate's square, and walls of different players never join.
 **Tile grid** draws a thin dark line along every tile edge, in every look and
 both perspectives. It is off by default. The lines are hidden while you are
 zoomed far out and fade in as you zoom closer, so the grid never covers the
+map. While the grid is on, the small arrow beside **Tile grid** opens
+**Grid opacity**: a slider from 10 % to 100 % that makes the lines fainter.
+100 %, the default, is the strongest.
+
+**Ruler** reads positions and sizes off the map's edges. It is on by
+default. While the pointer is over the map, a small arrow outside the
+bottom-left edge shows the tile's Y and one outside the bottom-right edge its
+X. While tiles are selected, a bracket outside the top-left edge spans the
+selection's columns with its width, and one outside the top-right edge spans
+its rows with its height, in tiles. A line across a selection of at least
+two by two tiles shows its diagonal, corner to corner, for example 10 for an
+8 × 6 area. In the Diamond perspective the marks tilt and flatten with the
 map.
 
-Perspective, look and tile grid only change the picture on screen. They never
+Perspective, look, tile grid and ruler only change the picture on screen. They never
 change the generated map, map tests or the map files you deploy. The map icon
 has its own perspective and look buttons; see
 [Map icons](deploying-and-live-testing.md#map-icons).
@@ -236,7 +249,9 @@ game version and seed always give the same map.
 
 Open the Run options (the arrow next to the Run button) to set it:
 
-- **Seed:** a whole number from 0 to 4294967295.
+- **Seed:** a whole number from 0 to 4294967295, or one of the game's
+  negative seeds from -2147483648 to -1 (-1 is the same map as 4294967295).
+  A negative seed stays as you typed it.
 - The lock button next to the Seed field decides whether the seed is kept.
   While it shows an open lock (**Lock seed**), each Run picks a new seed;
   this is the default for a new setup. While it shows a closed lock and is
@@ -308,7 +323,7 @@ that ends over the editor does not open the editor's right-click menu, and a
 text selection that starts in the code and ends over the map does not select
 tiles.
 
-After [Perspective, Look and Tile grid](#perspective-and-look), the map tools
+After [Perspective, Look, Tile grid and Ruler](#perspective-and-look), the map tools
 switch what is drawn:
 
 - objects: **Objects and building footprints** (the default),
@@ -484,7 +499,9 @@ The picture is what the preview shows at that moment: the same perspective,
 look, zoom and position, with everything the map tools draw, such as the
 elevation, the tile grid or connection lines. It is cut to the visible part
 of the map, without empty background around it. A selected tile or area
-keeps its outline. The pointer highlight, the highlight from code, the
+keeps its outline, and with **Ruler** on its width, height and diagonal; the
+picture widens a little where a bracket runs past the map. The ruler's
+pointer arrows, the pointer highlight, the highlight from code, the
 coordinates, the selection list and the buttons on the preview are left out.
 The picture has the preview's own resolution on your screen; a very large one
 is made at a lower resolution.

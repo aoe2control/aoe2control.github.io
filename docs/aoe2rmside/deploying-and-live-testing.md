@@ -28,7 +28,10 @@ work without the game, and you can always copy your files by hand.
       file name without its extension, or the name you last deployed that
       map under for the profile. Use the arrow next to it to reuse the name
       of an earlier export. A name you type or pick stays until you close
-      the dialog, also when you change the map or the profile.
+      the dialog, also when you change the map or the profile. The name
+      `random-map-scripts` is refused: that local mod folder is the working
+      folder many scripters edit in place, and a deployment would make its
+      maps read-only in the IDE.
     - **User profile:** the game profile to install the mod for. The IDE
       suggests one.
     - **Target directory:** the folder the mod folder goes into. The folder
