@@ -267,6 +267,8 @@ after each Run and Run on save; see
 Two buttons sit side by side at the top of the Run options:
 
 - **Run on save:** runs when you save the script that Run would execute.
+  Files that **File → Auto Save…** saves don't start it; see
+  [Formatting](writing-scripts.md#formatting).
 - **Run on edit:** runs shortly after you stop typing.
 
 Click a button to turn it on or off. Both are off by default. Like every

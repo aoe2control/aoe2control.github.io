@@ -585,6 +585,22 @@ does not change a script that has errors.
 **Edit → Format on Save** formats RMS and XS files each time you save them.
 It is on by default. Map tests are not formatted.
 
+**File → Auto Save…** saves an edited file by itself once you stop typing for
+a moment. In the **Auto Save** panel, turn it **On** and choose the **Delay
+after the last edit**, from 0 to 5 seconds in steps of 0.1 (1 second by
+default; at 0 a file is saved right after each change). The menu item shows a
+check mark while Auto Save is on. Automatic saves stay out of your way:
+
+- They don't format the file. Format on Save applies when you save yourself
+  (Ctrl+S or File → Save), which still formats a file Auto Save already saved.
+- They don't start **Run on save**, so typing never starts a map test or a
+  live test. Use **Run on edit** to update the preview while you type.
+- Untitled, read-only and write-protected files are not saved automatically,
+  and neither is a file that changed on disk until you reload it or save it
+  yourself.
+- Closing a tab or the app first saves what Auto Save was about to save, so
+  you are only asked about files that still have unsaved changes.
+
 **Edit → Indent if/else Blocks** (on by default). When on, Format Document,
 Format on Save, Enter and typing `elseif`, `else` or `endif` indent the lines
 inside an `if`/`elseif`/`else` block one level. When off, those lines keep the
