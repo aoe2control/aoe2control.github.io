@@ -110,8 +110,9 @@ A unit, building, resource or other map object. Returned by the object lookups o
 | `GetGarrisonObject()` | `Object` or `nil` | Returns the object this one is garrisoned in. |
 | `GetTargetPosition()` | `Vector3` | Returns the target position of the object's unit AI, with `z` = `0`. Returns `(0, 0, 0)` for objects without a unit AI. |
 | `GetTargetObject()` | `Object` or `nil` | Returns the object the unit AI targets. |
-| `GetActionTargetPosition()` | `Vector3` or `nil` | Returns the target position of the object's current action, for example where a projectile will land. Returns `nil` when the object has no current action. |
-| `GetDirection()` | `Vector3` | Returns the direction the object faces, with `z` = `0`. |
+| `GetActionTargetPosition()` | `Vector3` or `nil` | Returns the target position of the object's current action. Returns `nil` when the object has no current action. For a projectile this is the point it was aimed at, before the game's accuracy roll; use `GetImpactPosition()` for where it lands. |
+| `GetImpactPosition()` | `Vector3` or `nil` | Projectiles only: returns the point the projectile flies to, with `z` = `0`. It includes the miss from the accuracy roll and, for projectiles that lead a moving target, the lead, and it stays the same during the flight. A projectile that hits its target stops there. One that hits nothing flies on along the same line until it reaches the ground, at most 2 tiles further. It stops earlier when it hits a unit, a building or higher ground on the way. Returns `nil` for other objects, before the projectile has been launched, and for the few projectile types that fly without a fixed direction. |
+| `GetDirection()` | `Vector3` | Returns the direction the object faces, with `z` = `0`. For a projectile in flight it is the flight direction on the ground, as a unit vector. |
 | `IsVisible()` | `boolean` | Returns whether the object's tile is visible to the assigned player. Always `true` with Modules See Everything on. Returns `false` for an object that no longer exists and never raises an error. |
 | `IsExplored()` | `boolean` | Returns whether the object's tile is explored or visible for the assigned player. Never raises an error. |
 | `IsAlive()` | `boolean` | Returns whether the object is finished and alive. Foundations and dead units return `false`. |

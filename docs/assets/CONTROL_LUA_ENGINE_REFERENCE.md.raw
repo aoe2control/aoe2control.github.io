@@ -455,8 +455,9 @@ The pipe protocol (`open`, `observe`, `map`, `act`, `query`) is described at htt
 | `GetGarrisonObject()` | `Object` or `nil` | Object this one is garrisoned in. |
 | `GetTargetPosition()` | `Vector3` | Unit AI target position, `z = 0`. `(0, 0, 0)` without a unit AI. |
 | `GetTargetObject()` | `Object` or `nil` | Unit AI target object. |
-| `GetActionTargetPosition()` | `Vector3` or `nil` | Target position of the current action, such as where a projectile lands. `nil` without an action. |
-| `GetDirection()` | `Vector3` | Facing direction, `z = 0`. |
+| `GetActionTargetPosition()` | `Vector3` or `nil` | Target position of the current action. `nil` without an action. For a projectile, the aim point before the accuracy roll; see `GetImpactPosition()`. |
+| `GetImpactPosition()` | `Vector3` or `nil` | Projectiles only: the point it flies to, `z = 0`, including the miss and target lead. Constant during the flight. On a miss it flies on to the ground, at most 2 tiles further; it stops earlier on a unit, building or higher ground. `nil` for other objects, before launch, and for projectile types without a fixed direction. |
+| `GetDirection()` | `Vector3` | Facing direction, `z = 0`. For a projectile in flight, the unit flight direction on the ground. |
 | `IsVisible()` | `boolean` | Whether the object's tile is visible to the assigned player. Always `true` with Modules See Everything. `false` for an object that no longer exists. Never raises an error. |
 | `IsExplored()` | `boolean` | Whether the tile is explored or visible. Never raises an error. |
 | `IsAlive()` | `boolean` | Finished and alive. Foundations and dead units return `false`. |
