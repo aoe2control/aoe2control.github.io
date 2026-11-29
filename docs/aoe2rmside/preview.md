@@ -21,7 +21,7 @@ and the button's tooltip names the current one:
 
 - **Side by side** (the default): the editor and the preview next to each
   other.
-- **Preview behind editor**: the map fills the editor's area too and is drawn
+- **Layered**: the map fills the editor's area too and is drawn
   behind the editor. The editor's background is partly transparent, so the
   map shows through it; the code, the selection and the editor's pop-ups stay
   solid.
@@ -29,7 +29,7 @@ and the button's tooltip names the current one:
 
 AoE2RMSIDE remembers the layout, also after a restart.
 
-In **Preview behind editor**, the code starts hidden, so you see the whole
+In **Layered**, the code starts hidden, so you see the whole
 map. Click the active editor tab to hide the code, and click any tab to show
 it again with that tab active (Enter or Space on a tab works too). Opening a
 file, or going to a line from Problems, a search result or the selection
@@ -46,7 +46,7 @@ the code and the map moves the editor's edge over the map.
   While it is hidden, the map is centered in the whole preview.
 - `0` or Home fits the map to the whole preview, the part behind the editor
   included.
-- Switching between **Side by side** and **Preview behind editor** keeps the
+- Switching between **Side by side** and **Layered** keeps the
   map where it is on screen. With the code hidden, a centered map glides to
   its new center.
 
@@ -58,10 +58,10 @@ and menus, set **Background blur** to **Blurred** in the Theme panel (see
 
 ## Perspective and look
 
-The map tools at the bottom left of the preview start with three buttons that
+The map tools at the bottom left of the preview start with four buttons that
 decide how the map is drawn: **Perspective**, **Look**, **Tile grid** and
 **Ruler**.
-AoE2RMSIDE remembers all three, also after a restart. Point at any map tool
+AoE2RMSIDE remembers all four, also after a restart. Point at any map tool
 to see its tooltip at once; after a click, the tooltip names the new state.
 
 **Perspective** switches between two views:
@@ -122,15 +122,18 @@ map. While the grid is on, the small arrow beside **Tile grid** opens
 **Grid opacity**: a slider from 10 % to 100 % that makes the lines fainter.
 100 %, the default, is the strongest.
 
-**Ruler** reads positions and sizes off the map's edges. It is on by
-default. While the pointer is over the map, a small arrow outside the
-bottom-left edge shows the tile's Y and one outside the bottom-right edge its
-X. While tiles are selected, a bracket outside the top-left edge spans the
-selection's columns with its width, and one outside the top-right edge spans
-its rows with its height, in tiles. A line across a selection of at least
-two by two tiles shows its diagonal, corner to corner, for example 10 for an
-8 × 6 area. In the Diamond perspective the marks tilt and flatten with the
-map.
+**Ruler** shows positions and sizes on the map. It is on by default. While
+the pointer is over the map, a small arrow outside the bottom-left edge shows
+the tile's Y and one outside the bottom-right edge its X. While tiles are
+selected, two brackets right beside the selection show its width and its
+height, in tiles. A line across a selection of at least two by two tiles
+shows its diagonal, corner to corner, for example 10 for an 8 × 6 area. In
+the Diamond perspective the marks tilt and flatten with the map.
+
+While the ruler is on, the small arrow beside **Ruler** opens **Lengths on
+map edges**. Turn it on to show the width and height on the map's top-left
+and top-right edges instead, in line with the selection. It is off by default
+and remembered.
 
 Perspective, look, tile grid and ruler only change the picture on screen. They never
 change the generated map, map tests or the map files you deploy. The map icon
@@ -173,6 +176,11 @@ is generated with:
   The civilization list follows the preview game version: Saxons, Varangians
   and Danes appear only for 101.103.54800.0 and 101.103.57257.0. If you switch to a
   version without your chosen civilization, that player previews as Random.
+  **Random** gives the player a civilization chosen from the seed. Like the
+  game's own random pool, it leaves out the Chronicles civilizations
+  (Achaemenids, Athenians, Spartans, Macedonians, Thracians and Puru).
+  **Random (base game)**, right below it, chooses only from the base game's
+  civilizations, Britons to Lithuanians.
 - **Game mode**, **Starting resources**, **Starting age** and **Ending age**.
 - **Team Together** and **Team Positions**, the lobby's two position
   options, as two checkboxes. Team Together places each team's players next
@@ -288,6 +296,54 @@ selection Run can't use is active, automatic runs are skipped silently: nothing
 is reported and the preview keeps its last map. Map tests run with Run, or with
 Run on save.
 
+## Breakpoints
+
+A breakpoint pauses a run at a command of your script and shows the map as it
+stands at that point. Use it to see what a single command adds, or what the
+map looks like before a later command paints over it.
+
+Click the margin left of the line numbers, or press **F9** on the cursor's
+line, to set a breakpoint; do the same again to remove it. A breakpoint is a
+red dot. Pointing at the margin shows a faint dot where a click would put
+one.
+
+A breakpoint can stand on:
+
+- a command that generates something: every command in `<LAND_GENERATION>`
+  and `<CLIFF_GENERATION>`, and `create_elevation`, `create_terrain`,
+  `create_connect_...` and `create_object`. A click beside any line of the
+  command's block sets the command's breakpoint;
+- a section header such as `<TERRAIN_GENERATION>`;
+- an `if`, `elseif`, `else`, `start_random` or `percent_chance` line whose
+  branch holds such a command.
+
+Other lines, and empty lines, take no breakpoint. Breakpoints move with the
+code as you edit, and they are remembered for each file.
+
+Press **Run** (F5). The run pauses at the first breakpoint it reaches:
+
+- at a command, after the command has run, for every player it places for;
+- at a section header or a branch line, before the first command inside it
+  runs.
+
+While the run is paused, the paused line is marked with an arrow in the
+margin, and its file's tab comes to the front. The preview shows the map as
+it stands and says where at its top edge, for example **Paused after line
+12**. You can point at tiles, select them, read the selection list and jump
+to the code as on a finished map. Three buttons control the run:
+
+- **Step** (Ctrl+F10) runs the next command and pauses after it.
+- **Run** (F5) continues to the next breakpoint, or to the end.
+- **Stop** (Shift+F5) ends the run and brings back the map shown before.
+
+A breakpoint the last finished run never reached, for example in a branch
+that was not chosen for this seed, is drawn as a ring.
+
+Only runs you start with Run pause. Run on save, Run on edit and the runs of
+an AI app never stop at a breakpoint.
+
+![A run paused at a breakpoint](images/breakpoint-paused.png)
+
 ## Moving around the map
 
 | Action | Mouse | Keyboard |
@@ -297,7 +353,7 @@ Run on save.
 | Fit the whole map in the preview | | `0` or Home |
 | Select one tile | Click | Arrow keys |
 | Select an area | Drag with the left mouse button | Shift+arrow keys |
-| Select the whole map | | Ctrl+A |
+| Select the whole map | Right-click, then **Select All** | Ctrl+A |
 | Clear the selection | Click outside the map | Esc |
 | Copy or save the picture | Right-click without dragging | |
 
@@ -313,8 +369,8 @@ size, in both perspectives and however large the preview is, so even on the
 largest maps you can look at single tiles closely.
 
 You can zoom out past the fitted map, so it gets a margin around it.
-This furthest zoom out is the same in **Side by side** and **Preview behind
-editor** as long as the editor keeps its width. At every zoom you can pan any
+This furthest zoom out is the same in **Side by side** and
+**Layered** as long as the editor keeps its width. At every zoom you can pan any
 tile of the map, the corners included, to the middle of the preview; zooming
 in on a corner keeps that corner under the pointer. The step that reaches the
 furthest zoom out glides the map back to the center. If you pan the map while
@@ -335,7 +391,9 @@ switch what is drawn:
 - **Connection terrain changes** and the connection button (only for maps
   with connections, see [Connections](#connections));
 - elevation: **Elevation off**, **Terrain relief**, **3D elevation** (the
-  default) or **Height map** (see [Elevation](#elevation)).
+  default) or **Height map** (see [Elevation](#elevation));
+- **Player View**: what each player sees at the start of a game (see
+  [Player View](#player-view)).
 
 ### Minimap objects
 
@@ -367,6 +425,116 @@ minimap:
   brings 3D back.
 - **Height map** shades every tile by its height. Objects are darker on low
   ground and lighter on high ground, so they match the tiles they stand on.
+
+### Player View
+
+**Player View** (the eye button after the elevation button) shows what a
+player sees when the game starts. Every tile the player does not see is
+covered by dark fog; the tiles in sight stay clear. It is off by default and
+remembered.
+
+While it is on, the small arrow beside the button opens its options:
+
+- **Player 1** to **Player 8**, each with the player's color, and **Gaia**
+  last. Check one or several; with several, the map shows what any of them
+  sees. The first time, Player 1 is checked. Unchecking the last one turns
+  Player View off.
+- **Fog opacity**, a slider from 0 % to 100 % (60 % by default), sets how
+  dark the fog is.
+
+Each player sees with their own buildings and units only. Allies do not share
+their sight at the start of a game. **Gaia** shows what Gaia's own objects,
+such as animals, see. The view is the start of a game with the lobby's Reveal
+Map setting on Normal.
+
+The fog lies over the terrain, the cliffs and the objects, and under the
+selection, the highlights and the ruler, so you can still point at tiles,
+select them and jump to the code. [Copy Image and Save Image…](#copy-or-save-the-map-as-an-image)
+contain the fog while Player View is on; the map icon never does.
+
+The button only shows when AoE2RMSIDE can work out the start sight for the
+map. It is hidden:
+
+- for a game version that is not verified;
+- with **Full tech tree** or **Antiquity** on, with a Post-Imperial Age
+  start, and in the game mode Capture the Relic;
+- in the game modes Death Match, Battle Royale and Empire Wars, unless you
+  set a starting age from Dark Age to Imperial Age;
+- for a map that loads an XS script, or that changes the game with effects
+  other than line of sight, collision size and unit upgrades;
+- while a run is paused at a [breakpoint](#breakpoints), for a failed run,
+  and for maps shown from a map test.
+
+Your choice is kept and applies again as soon as a map can show it.
+
+![Player View with two players checked](images/player-view.png)
+
+### Actor Areas
+
+Actor areas are the invisible squares a script paints with
+`create_actor_area` or with the `actor_area` attribute of an object, so that
+later objects can avoid them (`avoid_actor_area`) or be placed inside them
+(`actor_area_to_place_in`). On a map with actor areas, an **Actor Areas**
+button stands at the top left of the map. Click it to open the
+[selection list](#what-is-on-a-tile-the-selection-list) on its **Actor
+Areas** tab and show the areas.
+
+While the Actor Areas tab is open:
+
+- Every square is drawn as a thin outline, in a color for its number. A
+  number keeps its color on every map and every run.
+- The list shows the actor areas, also without a selection. It has one
+  heading per number, such as **Area 3 (4)** with the radius in brackets, and below it
+  the objects that painted it, each with a count. A square from
+  `create_actor_area` is listed under the command's name.
+- Point at a heading to fill every square of that number on the map, or at
+  an object row to fill only the squares of those objects. The tooltip shows
+  the radius, the number of squares and the players they belong to.
+- Click a row to open the script line that painted it.
+- Type in the **Filter** box to show only some numbers or objects, for
+  example `area 3` or `gold`. A number matches only as a whole, so `3` does
+  not find area 13.
+- Highlighting a line in the code marks the rows of the areas the line
+  paints, avoids or places in.
+- Click the eye beside an area to hide its squares on the map, and again to
+  show them. The eye on **All actor areas** at the top hides or shows every
+  area. Hidden areas stay hidden when you run the same script again.
+
+Click the **Actor Areas** tab again to hide the areas. The list closes, and
+the **Actor Areas** button is back where the tab was. With a selection, the
+list shows the selection instead.
+
+#### Choose the areas an object avoids
+
+Put the cursor in a `create_object` block, right-click and choose **Avoid
+Actor Areas…**. The Actor Areas tab opens, and each heading of the list gets
+a tick box in its number's color, ticked for the numbers the block already
+avoids:
+
+- Tick a number to add `avoid_actor_area` with that number to the block,
+  after its other `avoid_actor_area` lines. Untick it to remove the line.
+- Tick **All actor areas** at the top to add `avoid_all_actor_areas`. While
+  it is ticked, the number tick boxes are greyed out.
+- Each tick is a normal edit: **Ctrl+Z** undoes it, and the script stays
+  unsaved until you save it.
+- A number the block avoids that this map does not paint shows as **not on
+  this map**, so you can still untick it.
+- Inside an `if` or `start_random` branch, the tick boxes show and change
+  only the lines of the branch the cursor is in.
+
+The tick boxes show whenever the cursor is in a `create_object` block while
+the Actor Areas tab is open. Without a generated map, **Avoid Actor Areas…** runs the
+preview first.
+
+With a selection, the list has two tabs: **Selection** and **Actor Areas**.
+Choosing **Selection** hides the areas and lists the selection. The map always lists every actor
+area; on maps with very many squares, a note at the bottom says how many are
+not listed.
+
+Actor areas also show while a run is paused at a
+[breakpoint](#breakpoints): the list then holds the areas painted so far.
+
+![Actor areas on the map and in the list](images/actor-areas.png)
 
 ### Connections
 
@@ -447,6 +615,8 @@ what you see on the map.
   it then reads **Hide Helper Objects**.
 - Trees that a forest terrain places are listed like every other object.
   Small decorations such as grass and flowers are not listed.
+- On a map with actor areas, the list has a second tab,
+  [Actor Areas](#actor-areas).
 
 ![The selection list for an area of the map](images/selection-list.png)
 
@@ -496,10 +666,12 @@ pans) to open a small menu:
   suggested, for example `arabia.png`, in the folder you saved to last time.
   Output notes where the file went, for example
   **Saved the map image as arabia.png**.
+- **Select All** (Ctrl+A) selects the whole map.
 
 The picture is what the preview shows at that moment: the same perspective,
 look, zoom and position, with everything the map tools draw, such as the
-elevation, the tile grid or connection lines. It is cut to the visible part
+elevation, the tile grid, connection lines or the fog of
+[Player View](#player-view). It is cut to the visible part
 of the map, without empty background around it. A selected tile or area
 keeps its outline, and with **Ruler** on its width, height and diagonal; the
 picture widens a little where a bracket runs past the map. The ruler's
@@ -508,7 +680,7 @@ coordinates, the selection list and the buttons on the preview are left out.
 The picture has the preview's own resolution on your screen; a very large one
 is made at a lower resolution.
 
-In **Preview behind editor**, the picture takes the whole visible map,
+In **Layered**, the picture takes the whole visible map,
 including the part behind the editor, whether the code shows or not. The code
 and the editor's background are left out, so that part of the map looks as
 clear as the rest. While the code shows, right-click the map beside it to open

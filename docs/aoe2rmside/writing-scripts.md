@@ -227,6 +227,11 @@ what you meant. Each of these lint rules has a code:
 | RMS4010 | Number where a name is needed | A plain number where a command reads an object, terrain, effect, resource or attribute, for example `create_object 66`. The game only finds defined names there, so it ignores the whole command. Write the name instead, such as `GOLD`. Amounts and other values still take numbers. |
 | RMS4011 | Name may be undefined | A name your script defines with `#define` or `#const` that some random or conditional path to the line leaves undefined, for example when one `percent_chance` branch misspells it. On such a path the game ignores a command that needs the name, and counts a value written with the name as 0. |
 | RMS4012 | The game can crash here | A line on which the game itself crashes when another branch, seed or lobby setting reaches it, for example `override_map_size` making the map smaller after the player lands. See [Known game crashes](#known-game-crashes). |
+| RMS4013 | Not a terrain | A built-in name of an object or another kind of thing where a command reads a terrain, such as `create_terrain DLC_ROCKBEACH`. |
+| RMS4014 | Actor area not painted | An `avoid_actor_area` or `actor_area_to_place_in` number that nothing in the script or its includes paints. Avoiding it does nothing, and placing inside it places no object. See [Actor areas](#actor-areas). |
+| RMS4015 | Actor area below 1 | An `actor_area` of 0 or below in a `create_object` block. The game paints no area for it. |
+| RMS4016 | Actor area painted later | An area that only a later block, or the block itself, paints. Objects see only the areas painted before their own placement starts. |
+| RMS4017 | Actor area radius ignored | An `actor_area_radius` for a number that was first painted with another radius. The first radius stays. |
 
 An unused definition (RMS4002) is not underlined: its name is shown faded,
 and Problems does not list it. After `//` or `;`, RMS4009 is a warning only
@@ -237,9 +242,9 @@ list it, and the same quick fix is offered. RMS4011 is a hint as well: a
 small dotted mark under the name, which Problems does not list. It looks at
 every path at once, whatever seed and settings the preview uses, and names
 that the lobby or an include can define never count. Point at the mark to
-read the message, which links to the lines that define the name. RMS4006 is a
-note, which Problems hides until you turn notes on in its filter. The others
-are warnings.
+read the message, which links to the lines that define the name. RMS4016 and
+RMS4017 are hints too. RMS4006 is a note, which Problems hides until you turn
+notes on in its filter. The others are warnings.
 
 Lint warnings never stop you from running, deploying or live testing a map.
 The rules stay quiet wherever the game could read the code differently from
@@ -305,6 +310,8 @@ Click it (or press **Ctrl+.**) to apply the fix:
   skips (RMS4009);
 - add a missing `endif` or `}` at the end of the file, when it is the only
   thing left open;
+- add an `actor_area` line with the next free number to a `create_object`
+  block that has none (**Ctrl+.** only, see [Actor areas](#actor-areas));
 - ignore a lint rule on this line, or turn it off in this workspace (see
   above).
 
@@ -442,8 +449,16 @@ its name, so nothing is overwritten.
 Inlay hints show extra information inside the text without changing it:
 
 - the name of each value in commands that take several numbers, for example
-  `x:` and `y:` in `land_position`;
+  `x:` and `y:` in `land_position`. A value that already says what it is,
+  such as a terrain or object name, gets no hint, so lines stay short; a
+  terrain or object written as a number gets its name after it;
 - the value a `#const` stands for, for example `= 40`;
+- the result of a math term, for example `= 36` after `(A + 2 * 3)` when
+  `A` is 10. The result is worked out the way the game does it, from left to
+  right, so `2 * 3` is not done first. A term with `rnd(…)`, or with a name
+  whose value changes from map to map, gets no result;
+- after the number of an `avoid_actor_area` or `actor_area_to_place_in`
+  line, what paints that actor area, for example `Player GOLD (3)`;
 - in XS files, the name of the parameter each argument fills, in calls that
   pass two or more arguments.
 
@@ -465,7 +480,9 @@ show them for a moment.
   rename box names the file to open first. Names the game or the lobby
   defines, and the game's own files, are never renamed, and a rename only
   goes ahead when every affected map still generates the same way.
-- The editor can fold sections and blocks.
+- The editor can fold sections and blocks. `if` and `start_random` blocks
+  fold too, as a whole or one branch at a time (an `elseif`, an `else` or a
+  `percent_chance` with its lines).
 - Braces are colored by nesting level, and the matching brace is
   highlighted. Braces inside comments and quoted text are not counted.
 
@@ -554,12 +571,81 @@ text in the box, so you can type right away. It needs an open folder.
 The search by file name is described under
 [Open your scripts](getting-started.md#open-your-scripts).
 
+### Actor areas
+
+An actor area is a number with a set of squares. `actor_area 3` in a
+`create_object` block paints a square around every object the block places,
+`actor_area_radius` sets how many tiles it reaches each way (1 if you leave
+it out), and `create_actor_area` paints one square at a fixed place. Later
+blocks keep off a number with `avoid_actor_area`, or are placed only inside
+it with `actor_area_to_place_in`. The editor reads them from your script,
+its include files and the maps that include it:
+
+- After each `avoid_actor_area` and `actor_area_to_place_in` number, a hint
+  names what paints it: `Player`, `Land` or `Neutral` (placed for every
+  player, on a specific land, or neither), the object, and the radius in
+  brackets, for example `Player GOLD (3)`. `+1` means one more block paints
+  the same number.
+- Point at an area number to see every block and line that paints it, with
+  its radius and distances to the players, and every line that avoids it or
+  places inside it.
+- On a written number, **Go to Definition** (F12) jumps to the lines that
+  paint it, **Find All References** lists every line that uses it, and
+  **Rename** (F2) changes the number everywhere it is written. When a
+  constant stands for the number, rename the constant instead.
+- In a `create_object` block without `actor_area`, right-click and choose
+  **Assign Actor Area**, or press **Ctrl+.**: the editor adds `actor_area`
+  with the lowest number that the script and its include files do not use
+  yet.
+- In any `create_object` block, right-click and choose **Avoid Actor
+  Areas…** to tick the areas the block keeps off in the preview's list
+  (see [Actor Areas](preview.md#choose-the-areas-an-object-avoids)).
+- Lint warnings RMS4014 to RMS4017 point out areas that do nothing: a number
+  nothing paints, an `actor_area` of 0 or below, an area painted only after
+  the block that uses it, and a radius the first painting already set.
+
+With `if` and `start_random`, the editor counts every branch: it shows what
+your script may paint, whichever branch a map takes.
+
+### Todos
+
+Write `TODO:` in a comment to note what is left to do, for example
+`/* TODO: balance the gold */` in an RMS script or `// TODO: test the
+timer` in an XS script. The **Todos** column at the right edge of the code
+lists the todos of the open script and of the files it includes, each with
+its line number, and appears as soon as there is one:
+
+- Click a todo to jump to its line, with the cursor right after `TODO: ` so
+  you can type. A todo of an include file opens that file. Point at a long
+  todo to see the rest of its text.
+- **+** at the top of the column, or **Add Todo** in the editor's
+  right-click menu, adds a todo comment on a new line above the caret's
+  line. Type what is left to do.
+- Click the circle in front of a todo when it is done. The editor removes the
+  `TODO:` comment from the script (press **Ctrl+Z** to bring it back) and
+  keeps the todo under **Archived** at the bottom of the column, with its
+  file, line and day. Save the script as usual.
+- **Archived** sits at the bottom of the column. Click it to show the done
+  todos above it. Click a done todo to bring it back as a `TODO:` comment
+  above the caret's line in the open script. The bin deletes a todo for
+  good, and **Delete All** deletes every archived todo of the script and its
+  includes.
+- Collapse the column with the button beside **+**; a narrow strip keeps the
+  count. The archive and the collapsed column stay when you close the app.
+- **View → Show Todos** turns the whole feature off and on: the column and
+  **Add Todo** in the right-click menu. It is on by default, and turning it
+  off keeps your archive.
+
+Only `TODO:` in capital letters with its colon counts. Todos of the game's
+own files are listed but cannot be marked done.
+
 ### Formatting
 
 **Edit → Format Document** (Shift+Alt+F) tidies the indentation of the
 current script:
 
-- four spaces per level inside sections, blocks and conditionals;
+- four spaces per level inside sections, blocks, conditionals and random
+  blocks;
 - no tabs at the start of lines;
 - no spaces at the end of lines.
 
@@ -605,9 +691,25 @@ check mark while Auto Save is on. Automatic saves stay out of your way:
 Format on Save, Enter and typing `elseif`, `else` or `endif` indent the lines
 inside an `if`/`elseif`/`else` block one level. When off, those lines keep the
 indentation of the code around them and only lines inside braces are indented.
-Random blocks (`start_random` … `end_random`) are never indented. The choice is
-yours alone and is not stored in your scripts or workspace; run Format
-Document to apply it to an open script.
+The choice is yours alone and is not stored in your scripts or workspace; run
+Format Document to apply it to an open script.
+
+**Edit → Indent Random Blocks** (on by default) does the same for random
+blocks. When on, each `percent_chance` line is indented one level inside its
+`start_random` … `end_random` block, and the lines of each branch one level
+deeper:
+
+```text
+start_random
+    percent_chance 50
+        base_terrain GRASS
+    percent_chance 50
+        base_terrain DIRT
+end_random
+```
+
+When off, random blocks keep the indentation of the code around them. Enter
+follows the same levels. This choice is yours alone too.
 
 The editor reads a line the way the game does: a whole conditional on one line
 (`if TINY_MAP base_size 8 endif`) opens and closes there, so it is highlighted,
@@ -619,6 +721,11 @@ checked and indented like a multi-line one, and Enter after it adds no second
 - Drag a tab along the tab row to change the order of the tabs. The other
   tabs move aside as you drag, and **Escape** puts the tab back. A tab name
   too long for its tab scrolls to show its end while you point at the tab.
+- **Edit → Reopen Closed Tab** (Ctrl+Shift+T) opens the file of the tab you
+  closed last again, where its tab stood, with its scroll position and
+  selection. Each use reopens the one closed before it. The item is also in
+  the right-click menu of the tab row's empty space. Untitled tabs are not
+  reopened, and the list of closed tabs lasts until you close AoE2RMSIDE.
 - Ctrl+mouse wheel changes the editor font size.
 - Ctrl+click opens a web link in a comment.
 - If AoE2RMSIDE closes while you have unsaved changes, it recovers them the
@@ -683,9 +790,12 @@ two settings each. The menu only appears when a server was found.
 The server provides errors and warnings, completion, hover, signature help
 and go to definition. When you point at one of its findings, the message
 names the server as its source. When the server and AoE2RMSIDE report the
-same problem, only the server's finding is shown. Coloring, quick fixes,
-rename, the outline, formatting, include links, inlay hints and the map
-preview always come from AoE2RMSIDE.
+same problem, only the server's finding is shown. A server's list of XS
+functions can be older than the game: while **Fill Gaps with Built-in
+Knowledge** is on, AoE2RMSIDE leaves out a server error that calls a function
+not defined when that function is part of the selected game version.
+Coloring, quick fixes, rename, the outline, formatting, include links, inlay
+hints and the map preview always come from AoE2RMSIDE.
 
 The server checks a file once it is saved on disk. A new file that has never
 been saved uses AoE2RMSIDE's own analysis until you save it.

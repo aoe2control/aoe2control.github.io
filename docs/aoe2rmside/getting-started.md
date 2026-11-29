@@ -63,7 +63,7 @@ again.
 
 The button at the far left of the title bar collapses and expands the
 Explorer. The layout button at the right end of the editor tab bar switches
-between **Side by side**, **Preview behind editor**, where the map fills the
+between **Side by side**, **Layered**, where the map fills the
 editor's area too and shows through the editor, and **Editor only** (see
 [Workspace layouts](preview.md#workspace-layouts)). To resize the areas, drag
 the gaps between them: while you point at one, a short bar shows on it and
@@ -74,7 +74,7 @@ layout. **View → Theme…** sets the app theme and the editor colors (see
 **View** menu also holds **Show Live Generation Stages** for the preview,
 **Check XS When Running a Map** for the
 [XS start check](writing-scripts.md#xs-start-check), **Show Outline Row**,
-**Show Inlay Hints** and **Lint Rules** for the editor, **Language…** for the
+**Show Todos**, **Show Inlay Hints** and **Lint Rules** for the editor, **Language…** for the
 interface language, and **MCP…** for [AI apps](ai-apps.md).
 
 ## Theme and editor colors
@@ -95,7 +95,7 @@ panel with its **x** or **Escape**.
   The chosen card has a check mark.
 - **Background blur** decides how the map looks through the preview's
   buttons, panels and menus, and through the editor where it lies over the
-  map (**Preview behind editor**): **Clear** (the default) or **Blurred**.
+  map (**Layered**): **Clear** (the default) or **Blurred**.
   Point at either choice for a short explanation.
 
 An editor color scheme changes only the colors of the text: commands, names,

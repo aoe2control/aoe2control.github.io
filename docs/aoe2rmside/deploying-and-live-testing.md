@@ -1,25 +1,29 @@
 ---
-description: "Put your random map into Age of Empires II: DE as a local mod with an optional generated map icon, and optionally test it live in the running game through AoE2Control."
+description: "Put your random map into Age of Empires II: DE as a local mod with an optional generated map icon, save one generated map as a scenario, and optionally test it live in the running game through AoE2Control."
 ---
 
 # Deploying and live testing
 
 When your map is ready to play, AoE2RMSIDE can copy it into a local mod that
-the game lists under custom maps. If you have AoE2Control, it can also start
-the map in the running game for you.
+the game lists under custom maps. It can also save one generated map as a
+scenario for the game's scenario editor and lobbies. If you have AoE2Control,
+it can start the map in the running game for you.
 
-Both are optional. The [preview](preview.md) and [map tests](map-tests.md)
-work without the game, and you can always copy your files by hand.
+All of this is optional. The [preview](preview.md) and
+[map tests](map-tests.md) work without the game, and you can always copy your
+files by hand.
 
 | Feature | Needs a linked game folder | Needs AoE2Control | Needs the game running |
 |---|---|---|---|
 | Preview and map tests | No | No | No |
+| Map icon | No | No | No |
 | Deploy a mod | Yes | No | No |
+| Deploy a scenario | Yes | No | No |
 | Live test | Yes | Yes | Yes |
 
 ## Deploy your map as a mod
 
-1. Choose **File → Deploy as Mod…** (Ctrl+Shift+B), or right-click the
+1. Choose **File → Deploy… → as Mod…** (Ctrl+Shift+B), or right-click the
    map's editor tab and choose **Deploy as Mod…**.
 2. Check the settings in the dialog:
     - **RMS source:** the map to deploy. The list shows your open `.rms` and
@@ -110,6 +114,82 @@ In the game's lobby, set the map style to **Custom** and pick your map. If it
 does not show up, see
 [the FAQ](faq.md#common-problems).
 
+## Deploy your map as a scenario
+
+A mod holds your script, so the game generates a new map from it in every
+match. A scenario holds one finished map instead: the map the preview shows,
+with its terrain, elevation and objects. Use it to look at that map in the
+game's scenario editor, to touch it up by hand, or to play the same map again
+with friends.
+
+1. Choose **File → Deploy… → as Scenario…**.
+2. Check the settings in the dialog:
+    - **RMS source:** the map to deploy. The list shows your open `.rms` and
+      `.rms2` files.
+    - **Scenario name:** the name of the scenario file. The IDE suggests the
+      map's file name and the seed, for example `arabia-12345`. Use the arrow
+      next to it to reuse an earlier name.
+    - **User profile:** the game profile to save the scenario for. The IDE
+      suggests one.
+    - **Target directory:** the profile's scenario folder. You can copy it,
+      and the folder button next to it opens it in Windows Explorer.
+3. Look through **Scenario contents**: the map's size and seed, the players
+   with their civilizations, the number of objects, the script effects, and
+   the XS script if your map loads one.
+4. Press **Deploy Scenario**.
+
+The scenario is written to your profile's scenario folder:
+
+```text
+%USERPROFILE%\Games\Age of Empires 2 DE\<profile>\resources\_common\scenario\<Scenario name>.aoe2scenario
+```
+
+After deploying, the confirmation shows the file's path, which you can copy.
+**Open Scenario Folder** shows it in Windows Explorer, and Output notes what
+was deployed. If a scenario with the same name already exists in the profile,
+the IDE asks before replacing it (**Replace the scenario?**).
+
+If the preview does not already show the selected map, opening the dialog
+generates it. A scenario is only made from a finished map: not from a run
+that failed or was stopped, and not while a run is paused at a
+[breakpoint](preview.md#breakpoints).
+
+### What goes into the scenario
+
+- the map: its size, and every tile's terrain, elevation and terrain layer;
+- every object on the finished map: the objects your script places, forest
+  trees, terrain decorations and cliffs, each with its position, owner and
+  facing;
+- the players: their number, colors, teams and the starting age;
+- a short text in the scenario's instructions with the script's name, the
+  seed, the map size, the player count, the game mode and the AoE2RMSIDE
+  version, so the file says what it was made from.
+
+The players' civilizations are not stored. Every player is set to Random, so
+each player picks a civilization in the lobby, and the lobby's starting
+resources apply. The starting units and buildings stay the ones the map was
+generated with, for the civilizations **Scenario contents** lists. AI scripts
+and special victory conditions are not part of the scenario.
+
+If your map loads an XS file with `#includeXS`, the scenario names that file.
+The file itself is not copied.
+
+### Script effects
+
+A random map applies its `effect_amount` and `effect_percent` commands when
+the game starts. A scenario does not run the script. If your script has such
+commands, **Deploy Scenario** asks **Keep the script effects?** first:
+
+- **Turn effects into triggers** adds one trigger to the scenario that
+  applies the effects at the start, in the order of your script.
+- **Leave effects out** saves the map only.
+
+### Open it in the game
+
+Open the scenario in the game's scenario editor, or choose it under
+**Scenario** when you create a lobby. The scenario uses the game's current
+scenario format, so older game versions cannot open it.
+
 ## Map icons
 
 The game shows a PNG with the same file name as your map as its icon in the
@@ -140,9 +220,11 @@ sit in its top-right corner.
 To copy or save the preview itself as it looks on screen, right-click the map
 (see [Copy or save the map as an image](preview.md#copy-or-save-the-map-as-an-image)).
 
-You can make and save map icons before you select your game folder: the deploy
-dialog then shows the icon, drawn from the current preview, above
-**Select Game Folder**.
+**File → Map Icon…** opens the map icon on its own, without deploying: choose
+the map under **RMS source**, then preview, copy or save its icon with the
+same tools as in the deploy dialog. It works without a linked game folder,
+and it always draws the icon, also when your folder has a PNG of its own (see
+below).
 
 Click the icon to enlarge it. If **Generate map icon** is off, clicking the
 icon turns it on. While the icon is enlarged, the deploy dialog is hidden;

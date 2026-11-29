@@ -28,14 +28,17 @@ result.
   See [Writing scripts](writing-scripts.md).
 - **Preview the map** for any seed, map size, player count, game setting and
   lobby option, in minimap colors or texture colors, beside your code or
-  behind it, and copy or save the picture. See [Preview](preview.md).
+  behind it, and copy or save the picture. Pause a run at a breakpoint to
+  see the map as it stands after one command, and check what each player
+  sees at the start with Player View. See [Preview](preview.md).
 - **Test many seeds at once.** A map test generates dozens or hundreds of maps
   and checks each one for problems you describe, such as missing gold or
   players without a land path. The ready-made **quality check** compares
   what every player gets over many seeds without a line of test code. See
   [Map tests](map-tests.md).
 - **Put the map into the game** as a local mod, optionally with a generated
-  map icon with trees, gold, stone and player starts. See
+  map icon with trees, gold, stone and player starts, or save one generated
+  map as a scenario for the game's scenario editor and lobbies. See
   [Deploying and live testing](deploying-and-live-testing.md).
 - **Test in the running game** (optional) through AoE2Control.
 - **Work with an AI app** (optional). Through MCP it reads

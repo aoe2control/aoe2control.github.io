@@ -209,6 +209,7 @@ repeated run of the same map counts once.
 |---|---|---|---|---|---|
 | 101.103.48987.0 | 291 | 152 | 85 | 29 | 25 |
 | 101.103.54800.0 | 549 | 168 | 230 | 30 | 121 |
+| 101.103.57257.0 | 23 | 21 | 0 | 0 | 2 |
 
 Most of these maps were also used to find and fix differences, so they show
 what has been checked, not how often an unknown script matches. To measure
