@@ -99,7 +99,7 @@ Game commands belong in `Update()`. See [Commands outside Update](lifecycle.md#c
 
 ## Drawing
 
-Draw functions (`RenderText`, `RenderLine`, `RenderWorldCircle` and the other `Render*` functions) work only inside `Render()`. Called from another callback, they raise an error.
+Draw functions (`Render*`) and [overlay input](render-api.md#overlay-input) functions (`Input.Button` and `Input.CaptureKey`) work only inside `Render()`. Called from another callback, they raise an error.
 
 ## Tournament Mode
 
@@ -114,7 +114,7 @@ With **Tournament Mode** on:
 | Menu and session | `DispatchStartGame`, `DispatchRestartGame`, `DispatchResignGame`, `DispatchQuitGame`, `DispatchLoadGame`, `GetAvailableSaveFiles`, `IsGamePaused`, `IsMenuOpen` |
 | Random maps | `GetRandomMapControlCapabilities`, `GetRandomMapStartStatus`, `RefreshRandomMapSources`, `GetAvailableRandomMapSources`, `GetEffectiveRandomMapSeed`, `GetEffectiveRandomMapSource` |
 | Replays and speed | `SetGamePaused`, `SetReplaySpeed`, `GetCurrentReplayFileName`, `SetGameSpeedMultiplier` |
-| Rendering | All `Render*` draw functions, `GetScreenSize`, `IsOnScreen`, `IsWorldPosOnScreen`, `WorldToScreen`, `WorldToMinimap`, `GetZoom`, `GetCameraPosition` |
+| Rendering and input | All `Render*` draw functions, `Input.Button`, `Input.CaptureKey`, `GetScreenSize`, `IsOnScreen`, `IsWorldPosOnScreen`, `WorldToScreen`, `WorldToMinimap`, `GetZoom`, `GetCameraPosition` |
 | Game options | Every `GameOptions` method except `SetAssignedPlayerCivilization` |
 
 ## Multithreading

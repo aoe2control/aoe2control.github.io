@@ -7,7 +7,7 @@ description: "Reference for the AoE2Control Render API, including screen-space, 
 The Render API draws overlays on the game screen, in the game world and on the minimap.
 
 - Call the draw functions (`Render*`) only from your module's `Render()` callback. Anywhere else they raise an error, for example `RenderLine can only be called from Render() (called during Update).` If `Render()` raises an error, CONTROL stops calling it until the next match or a reload.
-- The query functions (`GetScreenSize`, `IsOnScreen`, `WorldToScreen`, `GetZoom` and the others without `Render` in the name) work in any callback.
+- Screen, world and minimap queries such as `GetScreenSize` and `WorldToScreen` work in any callback. [Overlay input](#overlay-input) requires `Render()`.
 - The Render API does not work while **Multithreading** or **Tournament Mode** is enabled. The query functions return zero values (`false` for `IsOnScreen` and `IsWorldPosOnScreen`). With Multithreading, CONTROL does not call `Render()`; with Tournament Mode, `Render()` runs but the draw functions draw nothing.
 - Colors are `Color(r, g, b, a)` values with components from 0 to 255; see [Color](types.md#color).
 
@@ -35,6 +35,53 @@ Parameters in square brackets are optional; the default is given in the descript
 | `RenderRectFilled` | `(from, to, color, rounding, roundingCornersFlags)` | Draws a filled rectangle. |
 
 `roundingCornersFlags` selects the corners that `rounding` applies to: `0` for all corners, or the sum of `1` (top-left), `2` (top-right), `4` (bottom-left) and `8` (bottom-right). With `rounding = 0` the value has no effect.
+
+## Overlay input
+
+Draw your own controls and register their input in the same `Render()` call. The CONTROL menu can stay closed. Use the same screen coordinates for drawing and hit testing.
+
+| Function | Returns | Behavior |
+|----------|---------|----------|
+| `Input.Button(id, from, to)` | `boolean` | Registers an invisible rectangle. Returns `true` once for each completed left click, at most once per frame. |
+| `Input.CaptureKey(vkCode)` | No value | Captures presses of one keyboard key, including repeats, matching typed characters and release. Use a [Key](enums.md#key) value such as `Key.H`. |
+
+```lua
+local showHelp = false
+
+function Render()
+    local from, to = Vector2(30, 140), Vector2(170, 182)
+    if Input.Button("help", from, to) then
+        showHelp = not showHelp
+    end
+    RenderRectFilled(from, to, Color(28, 48, 72, 230), 4, 0)
+    RenderText(showHelp and "Close" or "Help", Vector2(100, 161),
+        18, Color(255, 255, 255, 255), true)
+
+    if showHelp then
+        Input.CaptureKey(Key.H)
+        local hint = IsKeyPressed(Key.H) and "H is down" or "Hold H to test"
+        RenderText(hint, Vector2(30, 210), 18, Color(255, 255, 255, 255), false)
+    end
+end
+```
+
+In this example, clicking **Help** reserves H for the overlay. Holding H changes the label without selecting the Town Center. Click **Close** to restore the shortcut.
+
+### Button behavior
+
+- Give each button a stable string ID of 1 to 64 bytes, unique within that module instance's frame. Each instance can register up to 128 buttons per frame.
+- Pass finite `Vector2` corners in pixels. The top and left edges are inside the rectangle. The bottom and right edges are outside. Width and height must be positive.
+- The last registered button wins where rectangles overlap. Press and release over the same button to click. Releasing outside cancels the click. A drag that starts outside stays with the game.
+- A click between frames still counts. CONTROL keeps up to 32 pending clicks per button. Removing a button drops its pending clicks.
+
+### Key capture and limits
+
+- Call both functions every frame that you need them. New registrations take effect after the frame. The recipient of a press keeps its release, even if a panel opens or closes in between.
+- Call `Input.CaptureKey` before the user presses the key. Waiting until `IsKeyPressed()` returns `true` is too late. You can still read the held state. Capturing a letter also suppresses it in game chat.
+- Use keyboard virtual-key codes from 8 to 254. Mouse buttons and `Key.None` raise an error. For a configurable shortcut, skip capture when the binding is unset.
+- Capture handles game-window messages. Actions that read the keyboard directly can still run. Holding **Right Arrow** still scrolls the camera on game build 101.103.57257.0. CONTROL's menu and unload shortcuts remain available.
+- The CONTROL menu has priority when using its controls. Losing focus, unloading a module or ending a match clears its input. A failed `Render()` discards that module's registrations.
+- Outside `Render()` both functions raise an error. With **Tournament Mode** on, `Input.Button` returns `false` and neither function captures input. With **Multithreading** on, `Render()` does not run.
 
 ## World and Minimap Space
 

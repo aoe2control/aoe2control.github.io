@@ -97,7 +97,7 @@ Rules:
 | Menu and session | `DispatchStartGame`, `DispatchRestartGame`, `DispatchResignGame`, `DispatchQuitGame`, `DispatchLoadGame`, `GetAvailableSaveFiles`, `IsGamePaused`, `IsMenuOpen` |
 | Random maps | `GetRandomMapControlCapabilities`, `GetRandomMapStartStatus`, `RefreshRandomMapSources`, `GetAvailableRandomMapSources`, `GetEffectiveRandomMapSeed`, `GetEffectiveRandomMapSource` |
 | Replays and speed | `SetGamePaused`, `SetReplaySpeed`, `GetCurrentReplayFileName`, `SetGameSpeedMultiplier` |
-| Rendering | All `Render*` functions (`Render()` still runs, but draws nothing), `GetScreenSize`, `IsOnScreen`, `IsWorldPosOnScreen`, `WorldToScreen`, `WorldToMinimap`, `GetZoom`, `GetCameraPosition` |
+| Rendering and input | All `Render*` functions (`Render()` still runs, but draws nothing), `Input.Button`, `Input.CaptureKey`, `GetScreenSize`, `IsOnScreen`, `IsWorldPosOnScreen`, `WorldToScreen`, `WorldToMinimap`, `GetZoom`, `GetCameraPosition` |
 | Game options | Every `GameOptions` method except `SetAssignedPlayerCivilization` |
 
 `GetAssignedPlayerId` and `GetCurrentGameOptions` stay available.
@@ -324,6 +324,15 @@ A cost list is an array of `{ resourceId = ResourceType, amount = number }`.
 | `RenderRectFilled` | `(from, to, color, rounding, roundingCornersFlags)` | Filled rectangle. |
 
 `roundingCornersFlags`: `0` for all corners, or the sum of `1` (top-left), `2` (top-right), `4` (bottom-left), `8` (bottom-right).
+
+### Overlay input
+
+Only inside `Render()`. Register controls every frame. Input uses the last completed frame and the CONTROL menu has priority. Multithreading skips `Render()`. Tournament Mode disables capture and returns `false` for buttons.
+
+| Function | Signature | Description |
+|----------|-----------|-------------|
+| `Input.Button` | `(id, from, to)` | Invisible left-click rectangle in screen pixels. Returns `true` once per press and release inside the same button. Draw it yourself. Last registered wins on overlap. Use finite `Vector2` corners from top left to bottom right with positive dimensions and a unique stable string ID of 1–64 bytes. Up to 128 buttons per instance per frame. |
+| `Input.CaptureKey` | `(vkCode)` | No return value. Reserves a keyboard key such as `Key.H` (8–254) for future presses. Blocks game-window key messages, repeats, typed characters and release, including in game chat. `IsKeyPressed` still works. Direct state reads such as arrow-key camera scrolling can still act. |
 
 ### World and minimap
 

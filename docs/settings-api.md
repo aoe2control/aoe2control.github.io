@@ -39,6 +39,8 @@ Call these from any callback. Each returns `defaultValue` when the key does not 
 
 `Update()` runs once per update interval (1 second by default) and can miss a short key press. Check keys in `Render()`.
 
+`IsKeyPressed(Key.LButton)` reads the current left mouse button state. For a clickable rectangle or a key that the game should ignore, see [Overlay input](render-api.md#overlay-input).
+
 ## Example
 
 The module draws a label while **Show Overlay** is on, and hides it while the player holds the **Hide Key** keybind.

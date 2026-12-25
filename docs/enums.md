@@ -837,7 +837,7 @@ Used by `ConstructionPlacement:QueueBuildingRequest()` and `QueueBuildingRequest
 
 ### Key
 
-Windows virtual-key codes, for `Settings.AddKeybind()`, `Settings.GetKeybind()` and `IsKeyPressed()`. The names use mixed case.
+Windows virtual-key codes for `Settings.AddKeybind()`, `Settings.GetKeybind()` and `IsKeyPressed()`. [Input.CaptureKey()](render-api.md#overlay-input) accepts keyboard keys. Skip `Key.None` and the mouse buttons.
 
 | Names | Keys |
 |-------|------|
