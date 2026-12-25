@@ -1,103 +1,86 @@
-# Interface Options
+# Interface options
 
-Press **Shift** to open or close the CONTROL menu. The menu has the submenus MODULES, MISC, UI, KEYBINDS and DEBUG, followed by one submenu for each running module's settings. CONTROL saves every change to `settings.ini` in the [config folder](config-location.md).
+Press **Shift** to show or hide CONTROL. Changes save automatically in [`settings.ini`](config-location.md).
 
-![CONTROL Interface - Modules Settings](images/ControlUI.png)
+## Module discovery
 
-## Module Discovery
+Use **MODULES → Open Folder** to add files. Reopen the **Module** list to refresh it. [Missing or duplicate module?](module-system.md#discovery-rules)
 
-The **Module** list shows every `{moduleName}.main.lua` and `{moduleName}.main.module` file in the `modules\` folder and up to three folders below it. [Module System](module-system.md#discovery-rules) has the full rules, including what happens when two files have the same name.
+## Player module slots
 
-## MODULES Submenu
+Under **MODULES**, expand **Player 1** through **Player 8**. Each slot runs one module.
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| **Enabled** | On | Turns all module slots on or off. |
-| **Update Interval** | `1.0` | Seconds of game time between `Update()` calls. The slider goes from 0.1 to 2.0; a value set in `settings.ini` can be as low as 0.01. |
-| **Sequential Actions** | On | Allows one game command per `Update()` call. Further commands in the same call are refused. |
-| **Auto Move Camera** | On | Moves the camera to the target of each executed command. Only one module moves the camera: the one on the local player's slot, or else the one with the lowest player number. The Agent Bridge for the local player's slot moves it too. |
-| **Command Visualization** | On | Draws an overlay for each executed command. |
-| **Suppress Native AI** | On | Turns off the built-in AI of a computer player while a module is assigned to its slot. Turn it off when a module works with the player's AI script through its [goals](commands.md#ai-goals). |
-| **Tournament Mode** | Off | Refuses game commands outside `Update()`, adds `Update()` time above 20 ms to the next interval, and blocks a list of functions. See [Limits](limits.md#tournament-mode). |
-| **Multithreading** | Off | Runs each module on its own thread, which reduces the frame-rate cost. `Render()` is not called, and some functions are blocked or return `nil`. See [Limits](limits.md#multithreading). May cause sync issues. |
-| **Modules See Everything** | Off | Modules ignore fog of war when they read map tiles, objects and players. See [Perspective And Visibility](#perspective-and-visibility). |
-| **Agent Bridge** | Off | Turns on the [Agent Bridge](agent-bridge.md). While it is on, each player section below has an **Agent Bridge** checkbox; each opens a pipe through which any program running under your Windows user can read that player's view and send its commands. Not available in multiplayer. |
+| I want to… | What to do |
+|---|---|
+| Assign or reload a module | Choose it in **Module**. Select it again after editing. |
+| Disable one module | Turn off that slot's **Enabled**. This keeps the selection. |
+| Clear the slot | Choose **Remove Module**. |
+| Share settings across players | Enable **Sync** and choose the same **Sync Profile** for each copy of the module. |
+| Manage profiles | Use **Create Profile** or **Remove Profile**. The last profile stays. |
+| Connect a program | Enable **Agent Bridge** globally, then for this player. |
 
-Changing **Multithreading** reloads every assigned module.
+A settings group like **MYBOT [P2]** belongs to Player 2. **MYBOT [S1]** uses shared profile 1. [Add your own controls](settings-api.md).
 
-Below the settings, **Open Folder** opens the `modules\` folder, followed by the player sections.
+Check the player slot for Lua errors, Tournament Mode delays and warnings. `Player is not available.` means the current match has no player in that slot.
 
-## Player Module Slots
+![CONTROL player slots and module options](images/ControlUI.png)
 
-The MODULES submenu has one section for each player, **Player 1** to **Player 8**. Each section is one module slot.
+## MODULES submenu
 
-| Control | Description |
-|---------|-------------|
-| **Agent Bridge** | Shown while **Agent Bridge** in the settings above is on. Opens the [Agent Bridge](agent-bridge.md) pipe for this player. |
-| **Enabled** | Turns the slot on or off without clearing the selected module. |
-| **Sync** | Stores the module's settings in a shared profile instead of per player, so several slots can use the same values. |
-| **Module** | Selects the module for the slot. Selecting the same module again reloads it from its files. |
-| **Sync Profile** | Shown when **Sync** is on. Selects the shared profile (`S1`, `S2`, ...). |
-| **Create Profile** / **Remove Profile** | Adds a profile for the selected module, or removes the selected one. The last profile cannot be removed. |
-| **Remove Module** | Clears the slot. |
+These settings apply across slots.
 
-A section also shows:
+| Setting | Default | Effect |
+|---|---|---|
+| **Enabled** | On | Runs all enabled slots. |
+| **Update Interval** | `1.0` | Game seconds between updates. The slider allows 0.1–2.0. In `settings.ini` the minimum is 0.01. |
+| **Sequential Actions** | On | Allows one game command per `Update()`. |
+| **Auto Move Camera** | On | Follows command targets for your slot, including its Agent Bridge. If no module controls your slot, the lowest assigned player number takes priority. |
+| **Command Visualization** | On | Marks executed commands on screen. |
+| **Suppress Native AI** | On | Stops the computer player's built-in AI. Turn off to work with its [AI goals](commands.md#ai-goals). |
+| **Tournament Mode** | Off | [Restricts functions](limits.md#tournament-mode). Time spent in `Update()` beyond 20 ms delays the next update. |
+| **Multithreading** | Off | Reloads modules on separate threads. Disables `Render()` and [some functions](limits.md#multithreading). May put players out of sync. |
+| **Modules See Everything** | Off | Lets modules read through fog of war. |
+| **Agent Bridge** | Off | Enables per-player connections outside multiplayer. **Any program under your Windows account** can read and command a [connected player](agent-bridge.md). |
 
-- warnings, such as `Player is not available.` when the assigned player is not in the current match,
-- Lua errors from the module,
-- in **Tournament Mode**, the slot's current update interval, its added delay and a progress bar.
+## Perspective and visibility
 
-Each running module gets its own settings submenu, named after the module and its settings group, for example `MY_MODULE [P2]` per player or `MY_MODULE [S1]` for a shared profile. The [Settings API](settings-api.md) adds the controls in it.
+**Player Perspective** and **Spectator Mode** change what you see. **Modules See Everything** changes what scripts can read.
 
-## MISC Submenu
+By default, each module sees its player's view. Explored resources and animals remain available in fog with [limited details](types.md#fog-of-war-and-stale-objects).
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| **Player Perspective** | `Default` | Shows the game from another player's view: `Default` (the local player), `Player 1` to `Player 8`, or `Gaia`. May cause crashes. Resets to `Default` when CONTROL starts. |
-| **Game Speed Multiplier** | `Default` | Overrides the game speed: `Default`, `1`, `1.5`, `2`, `5`, `10`, `20` or `30`. `Default` keeps the game's own speed; switching back to `Default` during a match restores that speed. Resets to `Default` when CONTROL starts. `SetGameSpeedMultiplier()` changes this setting. |
-| **Spectator Mode** | Off | Shows the whole map, as a spectator sees it. |
-| **Unlock Zoom** | Off | Lets you zoom out further than the game allows. May cause rendering issues. |
-| **Chat Welcome Message** | On | Sends `[CONTROL] Have fun!` to the chat at the start of each match. |
+## MISC submenu
 
-## UI Submenu
+| Setting | Default | Effect |
+|---|---|---|
+| **Player Perspective** | Default | View the game as yourself, Players 1–8 or Gaia. Switching can cause crashes. |
+| **Game Speed Multiplier** | Default | Choose 1, 1.5, 2, 5, 10, 20 or 30. **Default** restores the game's speed. `SetGameSpeedMultiplier()` changes this too. |
+| **Spectator Mode** | Off | Shows the whole map. |
+| **Unlock Zoom** | Off | Zoom out further. Some graphics may display incorrectly. |
+| **Chat Welcome Message** | On | Sends `[CONTROL] Have fun!` at match start. |
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| **Menu Scale** | `1.0` | Menu size: `0.5`, `0.75`, `1.0` or `1.5`, multiplied by the Windows display scale. |
-| **Menu Transparency** | `0.05` | Background transparency of CONTROL's windows, from 0 to 0.7. |
+Perspective and speed reset to **Default** when CONTROL starts.
 
-## KEYBINDS Submenu
+## UI submenu
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| **Menu Toggle Key** | `Shift` | Opens or closes the CONTROL menu. Works only while the game window is focused. |
-| **Unload Key** | `Delete` | Unloads CONTROL from the game. Works only while the game window is focused. |
+- **Menu Scale** multiplies Windows display scale by 0.5, 0.75, 1.0 (default) or 1.5.
+- **Menu Transparency** ranges from 0 to 0.7. Default 0.05.
 
-## DEBUG Submenu
+## KEYBINDS submenu
 
-The DEBUG submenu has a **Show Log** / **Hide Log** button, the two settings below, and a line with CONTROL's diagnostics status.
+**Menu Toggle Key** defaults to **Shift**. **Unload Key** defaults to **Delete**. Both work only when the game window has focus.
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| **Module Telemetry** | Off | Shows how long each running module's `Update()` and `Render()` take, and CONTROL's share of each frame. |
-| **API Profiling** | Off | Counts each module's calls into CONTROL and Lua library functions and the time they take. Applies to modules loaded or reloaded after it is turned on, and slows them down. |
+## DEBUG submenu
 
-With **Module Telemetry** on, the submenu shows:
+Check game compatibility here. Both performance tools default to off.
 
-- CONTROL's time per frame, the time between game frames, and CONTROL's share of it,
-- **Baseline Frame**: CONTROL's time per frame without module callbacks (hidden with **Multithreading** on),
-- one row per running module: the mean, 95th percentile and maximum of `Update()` and `Render()` over the last 256 calls, the mean relative to the baseline, and the update delays that **Tournament Mode** added.
+| Tool | What to look for |
+|---|---|
+| **Module Telemetry** | Time per frame, CONTROL's share and delays from Tournament Mode. Compare average, 95th percentile and slowest `Update()` and `Render()` over 256 calls. |
+| **Baseline Frame** | CONTROL time without callbacks. Hidden with Multithreading. |
+| **API Profiling** | Call counts and time in CONTROL and Lua library functions. Reload the module after enabling. Profiling adds overhead. |
 
-A module can read its own numbers with `GetModuleTelemetry()` whether or not the setting is on. `diagnostics\latest.json` in the config folder has the same report under `moduleTelemetry`.
+Read [`GetModuleTelemetry()`](facts.md#module-telemetry) from Lua or see `moduleTelemetry` in `diagnostics\latest.json`.
 
-With **API Profiling** on, `GetModuleTelemetry().api` and each module's `api` list in `diagnostics\latest.json` show how often each native function was called and its total time, by the name used at the call site (`GetPosition`, `format`). A function called from native code, such as one passed directly to `pcall`, appears as `(unnamed)`. Time spent in Lua code is not counted.
+## Log window
 
-## Perspective And Visibility
-
-**Player Perspective** changes what the game draws. **Modules See Everything** changes what modules can read.
-
-With **Modules See Everything** off, a module reads map tiles, objects and players as its assigned player sees them: no objects under fog of war and no hidden data of other players. Animals, trees, forage, gold and stone that the player has explored stay readable when they are out of sight.
-
-## Log Window
-
-**Show Log** in the DEBUG submenu opens the log window. `Log("message")` writes a line to it, prefixed with `[MODULE]`. Lua errors, warnings and CONTROL's own messages appear there too. In **Tournament Mode**, `Log()` does nothing.
+Choose **DEBUG → Show Log** to see errors and warnings. `Log("message")` adds a line starting with `[MODULE]` unless Tournament Mode is on.

@@ -1,66 +1,143 @@
-# Game API — Facts
+# Game facts
 
-These functions read the match: the assigned player's resources and facts, objects, the map, chat and the match result. They do not change the game. Call them from `Init`, `Update`, `Render` or `End`.
-
-!!! warning "Game must be running"
-    Outside a match or its end screen, these functions log an error and return `nil`, `0`, `false` or an empty list.
-
-!!! note "Arguments"
-    Arguments marked `?` are optional; every other argument is required. Whole-number parameters (ids, counts, enums) also accept a float with a whole value such as `10.0`, but not `10.5`.
+Read game data in `Init()`, `Update()`, `Render()` or `End()`. Before a match, use [`GetAssignedPlayerId()`](commands.md#engine) for the player number. Most other game queries log an error and return an empty or default value outside a match or end screen.
 
 ## Reference
 
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `GetFact` | `(fact, parameter?)` | `number` or `nil` | Returns a `Fact` value for the assigned player. `parameter` (default `0`) is the fact's argument, for example a unit type id for `Fact.UNIT_TYPE_COUNT`. |
-| `IsObjectTypeAvailable` | `(unitObjectType)` | `boolean` | Returns whether the assigned player currently has access to a unit or building type. |
-| `GetUnitTypeCount` | `(unitId)` | `number` | Returns how many objects of a unit type the assigned player has. |
-| `GetAttribute` | `(attribute)` | `number` | Returns a `PlayerAttribute` value, such as `PlayerAttribute.WOOD`, for the assigned player. |
-| `CanAfford` | `(unitId, isBuilding?)` | `boolean` | Returns whether the assigned player has the resources and free population for one unit of this type. With `isBuilding = true` the population check is skipped. It does not check `IsObjectTypeAvailable`. |
-| `GetTechCost` | `(technology)` | `{ resourceId = ResourceType, amount = number }[]` | Returns the assigned player's current cost of a technology. |
-| `GetObjectCost` | `(unitObjectType, costMultiplier?)` | `{ resourceId = ResourceType, amount = number }[]` | Returns the assigned player's current cost of a unit or building type, multiplied by `costMultiplier` (default `1.0`). |
-| `CanResearch` | `(technology)` | `boolean` | Returns whether the assigned player can research a technology now: it is available and affordable. |
-| `IsTechnologyResearched` | `(technology)` | `boolean` | Returns whether the assigned player has researched a technology. |
-| `GetObjectsByType` | `(unitType)` | `Object[]` | Returns the objects of a `UnitObjectType`, of any owner. See [Object lists](#object-lists). |
-| `GetObjectsByTypes` | `(unitTypes)` | `Object[]` | Returns the objects of any type in an array of `UnitObjectType` values. |
-| `GetObjectsByClass` | `(unitClass)` | `Object[]` | Returns the objects of a `UnitClass`, of any owner. |
-| `GetObjectsByClasses` | `(unitClasses)` | `Object[]` | Returns the objects of any class in an array of `UnitClass` values. |
-| `GetGameTime` | `()` | `number` | Returns the match time in seconds. |
-| `GetClockMs` | `()` | `number` | Returns milliseconds on a monotonic high-resolution clock with an arbitrary start. Subtract two values to measure a duration. |
-| `GetModuleTelemetry` | `()` | `table` or `nil` | Returns the calling module instance's timing. See [Module telemetry](#module-telemetry). |
-| `GetAllChatMessages` | `()` | `string[]` | Returns the newest 50 chat messages, oldest first, including game notices such as `--Villager Created--`. |
-| `GetNewChatMessages` | `()` | `string[]` | Returns the chat messages that appeared since this module instance last called it. The first call after a load returns the whole buffer. |
-| `GetLastChatMessage` | `()` | `string` or `nil` | Returns the newest chat message, or `nil` if the chat buffer is empty. |
-| `GetAssignedPlayer` | `()` | `Player` | Returns the player this module instance is assigned to. |
-| `GetPlayerById` | `(id)` | `Player` or `nil` | Returns a player by id: `0` is Gaia, `1` to `8` are the players. Returns `nil` if there is no player with that id. |
-| `GetPlayerCount` | `()` | `number` | Returns the number of player slots including Gaia. Player ids run from `0` to `GetPlayerCount() - 1`. |
-| `GetMapTilesPtr` | `()` | `number, number` | Returns `(pointer, count)` of a packed tile buffer for external readers. See the [IPC API](ipc-api.md#snapshot-buffers-for-ipc-ml). |
-| `GetMapWidth` | `()` | `number` | Returns the map width in tiles. |
-| `GetMapHeight` | `()` | `number` | Returns the map height in tiles. |
-| `GetMapTile` | `(x, y)` | `MapTile` or `nil` | Returns the tile at integer map coordinates, or `nil` outside the map. |
-| `GetMapTile` | `(position)` | `MapTile` or `nil` | Rounds the `Vector2` position down to whole tile coordinates and returns that tile. |
-| `GetAllMapTiles` | `()` | `MapTile[]` | Returns every tile of the map. |
-| `CheckPlacement` | `(objectTypeId, position)` | `PlacementResult, number?` | Runs the game's placement check for the assigned player and an object type centred on a `Vector2` or `Vector3` position. Returns the `PlacementResult`, plus the blocking object's id for `PlacementResult.BLOCKED`. Unexplored ground gives `PlacementResult.UNEXPLORED` unless **Modules See Everything** is on. Returns `nil` for an unknown object type and in the [game-state copy](limits.md#game-state-copy). See [Placement and paths in the fog](#placement-and-paths-in-the-fog). |
-| `CanPlaceObject` | `(objectTypeId, position)` | `boolean` or `nil` | Returns `true` when `CheckPlacement` returns `PlacementResult.CAN_PLACE`, and `nil` when `CheckPlacement` returns `nil`. |
-| `CalculatePath` | `(startPos, targetPos, collisionRadius?)` | `Vector3[]` | Returns a path between two `Vector3` positions for a unit of `collisionRadius` (default `0`). Returns an empty list when there is no path. See [Placement and paths in the fog](#placement-and-paths-in-the-fog). |
-| `GetObjectsInArea` | `(pos1, pos2)` | `Object[]` | Returns the objects whose tile lies inside the rectangle with corners `pos1` and `pos2` (`Vector2`, edges included). |
-| `GetObjectsInArea` | `(pos1, pos2, unitClass, owner)` | `Object[]` | Same, but only objects of `unitClass` owned by player id `owner`. Pass `nil` for either filter to skip it. |
-| `GetObjectStates` | `(objects)` | `table` | Reads several objects in one call. See [Object states](#object-states). |
-| `GetObjectChanges` | `()` | `{ created = integer[], destroyed = integer[], damaged = integer[] }` | Returns the ids of the assigned player's objects that appeared, disappeared or lost hitpoints since the last call. See [Object changes](#object-changes). |
-| `GetObjectsPtr` | `()` | `number, number` | Returns `(pointer, count)` of a packed object buffer for external readers. See the [IPC API](ipc-api.md#snapshot-buffers-for-ipc-ml). |
-| `GetObjectTypeData` | `(objectTypeId, objectData)` | `number` or `nil` | Returns an `ObjectData` value of a unit type as the assigned player has it, with that player's technologies and civilization bonuses. |
-| `GetObjectTypeAttribute` | `(objectTypeId, objectAttribute, damageType)` | `number` or `nil` | Returns an `ObjectAttribute` value of a unit type as the assigned player has it. `damageType` is the armor or attack class for `ObjectAttribute.ARMOR` and `ObjectAttribute.WEAPON`; pass `0` for other attributes. |
-| `IsEnemyPlayer` | `(player)` | `boolean` | Returns whether a player is an enemy of the assigned player. |
-| `GetObjectById` | `(id)` | `Object` or `nil` | Returns an object by id, or `nil` if it does not exist or the module cannot see it. |
-| `GetProjectileById` | `(id)` | `Object` or `nil` | Returns a projectile by id, or `nil` if the id is not a projectile the module can see. |
-| `GetAllProjectiles` | `()` | `Object[]` | Returns the projectiles the module can see. |
-| `GetProjectilesByType` | `(projectileType)` | `Object[]` | Returns the projectiles of a `ProjectileType` that the module can see. |
-| `GetVictoryCondition` | `()` | `VictoryCondition` | Returns the match's victory condition. |
-| `GetVictoryPlayer` | `()` | `Player` or `nil` | Returns the winner after the match has ended, otherwise `nil`. |
+`?` marks an optional argument. IDs, counts and enums accept whole values like `10.0`. Fractions like `10.5` raise an error.
 
-`GetAssignedPlayerId()` works in `Load` too; it is listed on the [Control & Commands](commands.md) page.
+### Players and victory
+
+| Function | Signature | Returns | Use |
+|---|---|---|---|
+| `GetAssignedPlayer` | `()` | `Player` or `nil` | Your module's player, when available. |
+| `GetPlayerById` | `(id)` | `Player` or `nil` | `0` is Gaia. Players use IDs 1–8. |
+| `GetPlayerCount` | `()` | `number` | Includes Gaia. Iterate from 0 to `GetPlayerCount() - 1`. |
+| `IsEnemyPlayer` | `(player)` | `boolean` | Is this player an enemy? |
+| `GetVictoryCondition` | `()` | `VictoryCondition` | Current victory rule. |
+| `GetVictoryPlayer` | `()` | `Player` or `nil` | Winner after the match ends. |
+
+### Economy and research
+
+| Function | Signature | Returns | Use |
+|---|---|---|---|
+| `GetFact` | `(fact, parameter?)` | `number` or `nil` | Read a `Fact`. Pass a unit type for `Fact.UNIT_TYPE_COUNT`. Default parameter is `0`. |
+| `IsObjectTypeAvailable` | `(unitObjectType)` | `boolean` | Is this type available now? |
+| `GetUnitTypeCount` | `(unitId)` | `number` | Count this unit type. |
+| `GetAttribute` | `(attribute)` | `number` | Read a `PlayerAttribute` such as `WOOD`. |
+| `CanAfford` | `(unitId, isBuilding?)` | `boolean` | Check resources and population space. Pass `true` for buildings to skip population. Check availability separately. |
+| `GetTechCost` | `(technology)` | `{ resourceId = ResourceType, amount = number }[]` | Current technology cost. |
+| `GetObjectCost` | `(unitObjectType, costMultiplier?)` | `{ resourceId = ResourceType, amount = number }[]` | Current unit or building cost times `costMultiplier` (default `1`). |
+| `CanResearch` | `(technology)` | `boolean` | Is the technology available and affordable? |
+| `IsTechnologyResearched` | `(technology)` | `boolean` | Has research finished? |
+| `GetObjectTypeData` | `(objectTypeId, objectData)` | `number` or `nil` | Read `ObjectData` with your technologies and civilization bonuses. |
+| `GetObjectTypeAttribute` | `(objectTypeId, objectAttribute, damageType)` | `number` or `nil` | Read `ObjectAttribute`. For `ARMOR` or `WEAPON` pass the damage class, otherwise `0`. |
+
+### Find objects and projectiles
+
+| Function | Signature | Returns | Use |
+|---|---|---|---|
+| `GetObjectById` | `(id)` | `Object` or `nil` | Look up an ID. Missing or hidden objects give `nil`. |
+| `GetObjectsByType` | `(unitType)` | `Object[]` | Match a `UnitObjectType`. |
+| `GetObjectsByTypes` | `(unitTypes)` | `Object[]` | Match any listed type. |
+| `GetObjectsByClass` | `(unitClass)` | `Object[]` | Match a `UnitClass`. |
+| `GetObjectsByClasses` | `(unitClasses)` | `Object[]` | Match any listed class. |
+| `GetObjectsInArea` | `(pos1, pos2)` | `Object[]` | Objects on tiles between two `Vector2` corners, edges included. [Game-state copies](#object-lists) use exact positions. |
+| `GetObjectsInArea` | `(pos1, pos2, unitClass, owner)` | `Object[]` | Filter by class and owner ID. Pass `nil` to skip either filter. |
+| `GetObjectStates` | `(objects)` | `table` | [Read several objects at once](#object-states). |
+| `GetObjectChanges` | `()` | `{ created = integer[], destroyed = integer[], damaged = integer[] }` | [Changes since the last call](#object-changes). |
+| `GetProjectileById` | `(id)` | `Object` or `nil` | Look up a visible projectile. |
+| `GetAllProjectiles` | `()` | `Object[]` | All visible projectiles. |
+| `GetProjectilesByType` | `(projectileType)` | `Object[]` | Visible projectiles of a `ProjectileType`. |
+| `GetObjectsPtr` | `()` | `number, number` | Packed objects for [external readers](ipc-api.md#snapshot-buffers-for-ipc-ml). |
+
+Global searches include [all owners](#object-lists). To find only your villagers, use `player:GetObjectsByClass(UnitClass.VILLAGER)` on [your player](types.md#player).
+
+### Map and placement
+
+| Function | Signature | Returns | Use |
+|---|---|---|---|
+| `GetMapWidth` | `()` | `number` | Width in tiles. |
+| `GetMapHeight` | `()` | `number` | Height in tiles. |
+| `GetMapTile` | `(x, y)` | `MapTile` or `nil` | Tile at integer coordinates. Outside the map gives `nil`. |
+| `GetMapTile` | `(position)` | `MapTile` or `nil` | Round `Vector2` coordinates down to the containing tile. |
+| `GetAllMapTiles` | `()` | `MapTile[]` | All map tiles. |
+| `CheckPlacement` | `(objectTypeId, position)` | `PlacementResult, number?` or `nil` | Check a footprint centered on a `Vector2` or `Vector3`. See [fog rules](#placement-and-paths-in-the-fog). |
+| `CanPlaceObject` | `(objectTypeId, position)` | `boolean` or `nil` | `true` for `CAN_PLACE`. Returns `nil` if `CheckPlacement` does. |
+| `CalculatePath` | `(startPos, targetPos, collisionRadius?)` | `Vector3[]` | Path between `Vector3` positions. Radius defaults to `0`. Empty if unreachable. |
+| `GetMapTilesPtr` | `()` | `number, number` | Packed tiles for [external readers](ipc-api.md#snapshot-buffers-for-ipc-ml). |
+
+### Time and chat
+
+| Function | Signature | Returns | Use |
+|---|---|---|---|
+| `GetGameTime` | `()` | `number` | Game seconds elapsed. |
+| `GetClockMs` | `()` | `number` | Subtract two readings for elapsed milliseconds. |
+| `GetModuleTelemetry` | `()` | `table` or `nil` | [Callback timings](#module-telemetry). |
+| `GetAllChatMessages` | `()` | `string[]` | Latest 50 lines, oldest first, including game notices. |
+| `GetNewChatMessages` | `()` | `string[]` | New lines since this instance's last call. First call reads all available lines. |
+| `GetLastChatMessage` | `()` | `string` or `nil` | Newest line, if any. |
+
+## Notes
+
+### Object lists
+
+By default, global searches by type, class or area return living units, completed buildings, resources and dead animals with food. Use `Player:GetFoundations()` for unfinished buildings. Projectiles have `ObjectType.PROJECTILE`.
+
+- Searches respect the assigned player's vision unless **Modules See Everything** is on. Explored animals and resources allow [limited reads in fog](types.md#fog-of-war-and-stale-objects).
+- In a [game-state copy](limits.md#game-state-copy), area searches use exact positions and may include dead objects or foundations. Check `IsVisible()` before calling `IsAlive()` or `IsFoundation()`.
+
+### Placement and paths in the fog
+
+With fog enabled, explored trees, mines, cliffs and other known Gaia objects can block a tile. Hidden walls and buildings don't count, even if seen earlier.
+
+- `CheckPlacement` returns `UNEXPLORED` for unexplored ground. `BLOCKED` includes an ID only for a known blocker. Otherwise CONTROL checks known blocked tiles and terrain. `MapTile:IsBuildable()` uses the same visibility rules.
+- Unknown types and [copied game data](limits.md#game-state-copy) give `nil` for placement checks.
+- `CalculatePath` and `Object:CalculatePath` follow explored, walkable tile centers. With live data and **Modules See Everything** on, they use the game's pathfinder.
+- `ConstructionPlacement` ignores unknown buildings and walls. It checks the chosen spot with the same placement rules.
+
+### Keeping references
+
+Keep an ID or position between callbacks. Look up the `Object`, `Player` or `MapTile` again before use. For example, `GetObjectById(id)` may now return `nil`.
+
+### Object states
+
+`GetObjectStates(objects)` returns one array per field. For example, `states.id[i]` and `states.class[i]` describe the same object. The fields are `id`, `unitType`, `class` (`UnitClass`), `playerId`, `x`, `y`, `hitpoints`, `targetId` and `alive`.
+
+- `-1` means no owner or no visible target.
+- Match by ID. Missing, hidden and `nil` entries drop out. Other non-object values raise an error.
+
+### Object changes
+
+`GetObjectChanges()` compares your player's objects with this module's previous call. It sorts each list by ID.
+
+| Field | IDs included |
+|---|---|
+| `created` | New objects. The first call after load includes all objects. |
+| `destroyed` | Objects no longer in the list |
+| `damaged` | Objects with fewer hitpoints |
+
+If the player is unavailable, you get empty lists. The previous comparison stays intact.
+
+### Module telemetry
+
+`GetModuleTelemetry()` measures your module. Outside callbacks it returns `nil`.
+
+| Field | What it measures |
+|---|---|
+| `update`, `render` | Lifetime `count` and `totalMs`. Latest 256 calls for `sampleCount`, `averageMs`, `p50Ms` (median), `p95Ms` and `maxMs`. |
+| `lateUpdates` | Updates at least one full interval late |
+| `skippedIntervals` | Intervals skipped because of that delay |
+| `deferredUpdates` | Updates due while a worker was still busy |
+| `api` | Enable [API Profiling](interface-options.md#debug-submenu) and reload to see `{ name, count, totalMs }` by function, slowest totals first. Excludes Lua code. Calls through `pcall` can appear as `(unnamed)`. |
+
+### Multithreading
+
+Either **Multithreading** or an active **Agent Bridge** causes [some reads to return `nil`](limits.md#game-state-copy).
 
 ## Examples
+
+### Check population, wood and housing
 
 ```lua
 function Update()
@@ -72,13 +149,15 @@ function Update()
     local population = GetFact(Fact.POPULATION, 0)
     local wood = GetAttribute(PlayerAttribute.WOOD)
 
-    if population < 60
+    if population and population < 60
         and IsObjectTypeAvailable(UnitObjectType.HOUSE_DARK_AGE)
         and CanAfford(UnitObjectType.HOUSE_DARK_AGE, true) then
         Log("Player " .. tostring(assigned:GetId()) .. " has " .. tostring(wood) .. " wood.")
     end
 end
 ```
+
+### Highlight enemy town centers
 
 ```lua
 function Render()
@@ -92,6 +171,8 @@ function Render()
     end
 end
 ```
+
+### Inspect a visible tile
 
 ```lua
 function Update()
@@ -110,12 +191,16 @@ function Update()
 end
 ```
 
+### Count waypoints
+
 ```lua
 function Update()
     local path = CalculatePath(Vector3(20, 20, 0), Vector3(60, 60, 0), 0.5)
     Log("Path waypoint count: " .. tostring(#path))
 end
 ```
+
+### Highlight projectiles
 
 ```lua
 function Render()
@@ -124,6 +209,8 @@ function Render()
     end
 end
 ```
+
+### Read the gold cost of Loom
 
 ```lua
 function Init()
@@ -135,6 +222,8 @@ function Init()
 end
 ```
 
+### Look up villager stats
+
 ```lua
 function Init()
     local villagerHp = GetObjectTypeAttribute(UnitObjectType.VILLAGER_MALE, ObjectAttribute.HITPOINTS, 0)
@@ -143,6 +232,8 @@ function Init()
     Log("Villager HP=" .. tostring(villagerHp) .. ", train time=" .. tostring(villagerTrainTime))
 end
 ```
+
+### Count villagers without a target
 
 ```lua
 function Update()
@@ -162,6 +253,8 @@ function Update()
 end
 ```
 
+### Log damage and losses
+
 ```lua
 function Update()
     local changes = GetObjectChanges()
@@ -173,73 +266,3 @@ function Update()
     end
 end
 ```
-
-## Notes
-
-### Object lists
-
-`GetObjectsByType`, `GetObjectsByTypes`, `GetObjectsByClass`, `GetObjectsByClasses` and `GetObjectsInArea` return objects of every owner, not only the assigned player's.
-
-- They contain living units, buildings and resources, and dead animals that still carry food. Unfinished buildings (foundations) are left out; `Player:GetFoundations()` returns them.
-- With **Modules See Everything** off, they contain the objects the assigned player can see, plus explored animals and resources outside its vision. On those out-of-sight objects only a few methods work; see [Types](types.md#fog-of-war-and-stale-objects).
-- Projectiles are `Object` values with `ObjectType.PROJECTILE`. The projectile functions follow the same visibility rule.
-
-With **Modules See Everything** off, `MapTile` methods and the player data of other players (resources, facts, technologies) are also limited to what the assigned player may know. See [Types](types.md).
-
-### Placement and paths in the fog
-
-With **Modules See Everything** off, placement checks and path searches use only what the assigned
-player can know:
-
-- On an explored tile out of sight, a tile counts as blocked only under an object the player knows
-  there: gaia objects such as trees, mines and cliffs. Buildings and walls out of sight do not
-  count, also ones the player saw before. `MapTile:IsWalkable()` follows this rule.
-- `CheckPlacement` returns the blocking object's id only for an object the player knows: one it
-  sees, or a resource, animal or other gaia object on an explored tile. When the game names another
-  object, the result is `PlacementResult.BLOCKED` without an id if the footprint covers a tile the
-  player knows is blocked, and otherwise the result of the check without objects.
-  `MapTile:IsBuildable()` follows this rule.
-- `CalculatePath` and `Object:CalculatePath` search the explored tiles that `MapTile:IsWalkable()`
-  reports as walkable, from tile centre to tile centre, instead of asking the game's pathfinder.
-  With **Modules See Everything** on, they return the game's path.
-- `ConstructionPlacement` builds its grid from the same tiles and leaves out buildings, walls
-  and town centers the player does not know. It checks its chosen spot like `CheckPlacement`.
-
-### Keeping references
-
-An `Object`, `Player` or `MapTile` is valid during the callback that returned it. To track something across callbacks, keep its id or position and look it up again, for example with `GetObjectById(id)`.
-
-### Object states
-
-`GetObjectStates(objects)` takes an array of `Object` values, for example the result of `GetObjectsByClass`. It returns a table of arrays: `id`, `unitType`, `class`, `playerId`, `x`, `y`, `hitpoints`, `targetId` and `alive`. Index `i` of every array describes the same object.
-
-- `class` is the value `Object:GetClass()` returns, a `UnitClass`. Read it as `states.class[i]`.
-- `playerId` is `-1` for an object without an owner. `targetId` is `-1` when the object has no target, or its target is not visible.
-- `nil` entries, objects that no longer exist and objects the module cannot see are left out, so the arrays can be shorter than the input. Use the `id` array to match results to objects.
-- A value that is not an `Object` raises an error.
-
-### Object changes
-
-`GetObjectChanges()` compares the assigned player's objects (the list `GetAssignedPlayer():GetPlayerObjects()` returns) with the previous call from the same module instance.
-
-- `created`: ids that are new since the previous call.
-- `destroyed`: ids that are no longer in the list.
-- `damaged`: ids whose hitpoints are lower than at the previous call.
-
-Each list is sorted by id. The first call after a module load reports every object as created. When the assigned player cannot be read, the function returns empty lists and keeps the previous state.
-
-### Module telemetry
-
-`GetModuleTelemetry()` returns `nil` outside a module callback. Otherwise it returns a table with:
-
-| Field | Content |
-|-------|---------|
-| `update`, `render` | Tables with `count` and `totalMs` over all calls, and `sampleCount`, `averageMs`, `p50Ms`, `p95Ms` and `maxMs` over the last 256 calls. |
-| `lateUpdates` | Updates that started a full update interval or more after they were due. |
-| `skippedIntervals` | Update intervals dropped because of those late updates. |
-| `deferredUpdates` | With Multithreading on: updates that came due while the previous update was still running. |
-| `api` | With the Debug setting **API Profiling** on, one `{ name, count, totalMs }` entry per function the module called, highest `totalMs` first. The setting applies to modules loaded or reloaded after it is turned on. Otherwise empty. |
-
-### Multithreading
-
-With **Multithreading** on, and while the [Agent Bridge](agent-bridge.md) is on, some functions return `nil` for data the game-state copy does not hold. See [Limits](limits.md#game-state-copy).

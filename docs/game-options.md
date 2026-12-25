@@ -4,7 +4,7 @@ description: "Reference for the GameOptions Lua type in AoE2Control: reading and
 
 # GameOptions
 
-`GetCurrentGameOptions()` returns a `GameOptions` object, or `nil` when the game has no setup available. Before a match, it is the setup that the next `DispatchStartGame()` uses. During a match, it is the running match's setup, which you can read but not change.
+Use `GetCurrentGameOptions()` before [starting a match](session-control.md#session-control). Check for `nil` if the game has no setup. During a match you can read the settings but can't change them.
 
 ```lua
 function Load()
@@ -20,48 +20,39 @@ end
 
 ## When methods work
 
-- Every `Set...` method returns `true` when it wrote the value and `false` when it did not.
-- Setters return `false` while a match is running. Change the setup before you call `DispatchStartGame()`.
-- With **Tournament Mode** on, every method except `SetAssignedPlayerCivilization()` is blocked: setters return `false`, getters return `0`, `false` or `nil`, and CONTROL writes a log line for the first blocked call of each method.
-- The random map seed and source methods have more rules; see [Random map seed and source](#random-map-seed-and-source).
+Setters return `true` if they wrote the value. They return `false` during a match.
+
+**Tournament Mode** blocks every method except `SetAssignedPlayerCivilization()`. Blocked reads return `0`, `false` or `nil`. Check the log for the first blocked call to each method.
 
 ## Match settings
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `GetAIDifficulty()` | `OptionsAIDifficulty` | AI difficulty. |
-| `SetAIDifficulty(difficulty)` | `boolean` | Sets the AI difficulty. |
-| `GetCivilizationSet()` | `OptionsCivilizationSet` | Civilization set. |
-| `SetCivilizationSet(civilizationSet)` | `boolean` | Sets the civilization set. |
-| `GetGameMode()` | `OptionsGameMode` | Game mode. Returns `OptionsGameMode.UNAVAILABLE` when the setup uses a mode that has no `OptionsGameMode` value. |
-| `SetGameMode(gameMode)` | `boolean` | Sets the game mode. Returns `false` for `UNAVAILABLE` and for numbers that are not an `OptionsGameMode` value. |
-| `GetMapSize()` | `OptionsMapSize` | Map size. |
-| `SetMapSize(mapSize)` | `boolean` | Sets the map size. |
-| `GetStartingAge()` | `OptionsAge` | Starting age. |
-| `SetStartingAge(age)` | `boolean` | Sets the starting age. |
-| `GetEndingAge()` | `OptionsAge` | Ending age. |
-| `SetEndingAge(age)` | `boolean` | Sets the ending age. |
-| `GetGameSpeed()` | `number` | Game speed. |
-| `SetGameSpeed(gameSpeed)` | `boolean` | Sets the game speed. |
-| `GetRevealMap()` | `OptionsRevealMap` | Reveal map setting. |
-| `SetRevealMap(revealMap)` | `boolean` | Sets the reveal map setting. |
-| `GetVictory()` | `OptionsVictory` | Victory condition. |
-| `SetVictory(victory)` | `boolean` | Sets the victory condition. |
-| `GetVictoryLimit()` | `number` | Victory limit value. |
-| `SetVictoryLimit(victoryLimit)` | `boolean` | Sets the victory limit value. |
-| `GetResources()` | `OptionsResources` | Starting resources. |
-| `SetResources(resources)` | `boolean` | Sets the starting resources. |
-| `GetPopulation()` | `number` | Population limit. |
-| `SetPopulation(population)` | `boolean` | Sets the population limit. |
-| `GetTreatyLength()` | `number` | Treaty length. |
-| `SetTreatyLength(treatyLength)` | `boolean` | Sets the treaty length. |
-| `GetPlayersCount()` | `number` | Number of player slots in use. |
-| `SetPlayersCount(playersCount)` | `boolean` | Sets the number of player slots in use. |
-| `GetLocation()` | `OptionsLocation` | Selected map: `OptionsLocation.CUSTOM_MAP_POOL` after `SetRandomMapPoolLocations()` with two or more locations. During a match, the map the game started. |
-| `SetLocation(location)` | `boolean` | Selects a map. Also clears a custom map pool set by `SetRandomMapPoolLocations()`. |
-| `SetRandomMapPoolLocations(locations)` | `boolean` | Sets a custom random map pool. See [Custom random map pools](#custom-random-map-pools). |
+Read a setting with the first method. To change it, pass the listed type to the second.
 
-The on/off options have a getter that returns a `boolean` and a setter that takes one.
+| Read | Change | Value |
+|---|---|---|
+| `GetAIDifficulty()` | `SetAIDifficulty(difficulty)` | `OptionsAIDifficulty` |
+| `GetCivilizationSet()` | `SetCivilizationSet(civilizationSet)` | `OptionsCivilizationSet` |
+| `GetGameMode()` | `SetGameMode(gameMode)` | `OptionsGameMode` |
+| `GetMapSize()` | `SetMapSize(mapSize)` | `OptionsMapSize` |
+| `GetStartingAge()` | `SetStartingAge(age)` | `OptionsAge` |
+| `GetEndingAge()` | `SetEndingAge(age)` | `OptionsAge` |
+| `GetGameSpeed()` | `SetGameSpeed(gameSpeed)` | `number` |
+| `GetRevealMap()` | `SetRevealMap(revealMap)` | `OptionsRevealMap` |
+| `GetVictory()` | `SetVictory(victory)` | `OptionsVictory` |
+| `GetVictoryLimit()` | `SetVictoryLimit(victoryLimit)` | `number` |
+| `GetResources()` | `SetResources(resources)` | `OptionsResources` |
+| `GetPopulation()` | `SetPopulation(population)` | `number` |
+| `GetTreatyLength()` | `SetTreatyLength(treatyLength)` | `number` |
+| `GetPlayersCount()` | `SetPlayersCount(playersCount)` | `number` |
+| `GetLocation()` | `SetLocation(location)` | `OptionsLocation` |
+
+- `GetGameMode()` gives `OptionsGameMode.UNAVAILABLE` for unknown modes. `SetGameMode()` rejects that value and invalid numbers.
+- `GetLocation()` reports the selected map or pool before play and the actual map during play. `SetLocation()` clears a [custom pool](#custom-random-map-pools).
+- `GetPlayersCount()` counts active slots. `GetPopulation()` gives the population limit.
+
+### On/off settings
+
+Both methods use Boolean values. Watch the reversed meaning of **Team Together**.
 
 | Getter | Setter | Option |
 |--------|--------|--------|
@@ -77,42 +68,33 @@ The on/off options have a getter that returns a `boolean` and a setter that take
 
 ## Player slots
 
-The setup has eight player slots. `playerIndex` is `0` to `7`: slot `0` is player 1 and slot `7` is player 8. For an index outside `0` to `7`, setters return `false` and getters return `0`.
+**Player 1 uses index 0.** Subtract one from the player number. Valid indexes run from 0 to 7. Invalid indexes give `false` on writes and `0` on these reads.
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `GetPlayerTeam(playerIndex)` | `number` | Team number of the slot. |
-| `SetPlayerTeam(playerIndex, team)` | `boolean` | Sets the team number of the slot. |
-| `GetPlayerHandicapPercentage(playerIndex)` | `number` | Handicap percentage of the slot. |
-| `SetPlayerHandicapPercentage(playerIndex, handicapPercentage)` | `boolean` | Sets the handicap percentage of the slot. |
-| `GetPlayerColor(playerIndex)` | `number` | Color index of the slot. |
-| `SetPlayerColor(playerIndex, color)` | `boolean` | Sets the color index of the slot. |
-| `GetPlayerCivilization(playerIndex)` | `OptionsCivilization` | Civilization of the slot. |
-| `SetPlayerCivilization(playerIndex, civilization)` | `boolean` | Sets the civilization of the slot and turns off its random civilization. |
-| `SetAssignedPlayerCivilization(civilization)` | `boolean` | Sets the civilization of the module's assigned player. |
+| Read | Change | Value |
+|---|---|---|
+| `GetPlayerTeam(playerIndex)` | `SetPlayerTeam(playerIndex, team)` | `number` |
+| `GetPlayerHandicapPercentage(playerIndex)` | `SetPlayerHandicapPercentage(playerIndex, handicapPercentage)` | `number` |
+| `GetPlayerColor(playerIndex)` | `SetPlayerColor(playerIndex, color)` | `number` |
+| `GetPlayerCivilization(playerIndex)` | `SetPlayerCivilization(playerIndex, civilization)` | `OptionsCivilization` |
 
-`SetAssignedPlayerCivilization()` writes the slot of the player the module is assigned to (`GetAssignedPlayerId()`). It returns `false` when that id is not `1` to `8`. Tournament Mode does not block it.
+`SetPlayerCivilization` disables random selection for that slot. `SetAssignedPlayerCivilization(civilization)` uses the assigned player automatically and returns `false` without a valid player ID (1–8).
 
 ### AI scripts
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `GetPlayerAI(playerIndex)` | `string` or `nil` | Name of the slot's AI script, or `nil` when the slot is not a computer or the index is outside `0` to `7`. |
+Keep slot 0 human in single-player. Slots at or above `GetPlayersCount()` close when the match starts.
+
+| Method | Returns | Use |
+|---|---|---|
+| `GetPlayerAI(playerIndex)` | `string` or `nil` | Script name for a computer slot. Otherwise `nil`. |
 | `SetPlayerAI(playerIndex, name)` | `boolean` | Makes the slot a computer that runs the named AI script. |
 | `GetAvailableAIs()` | table of `AIScript` | The AI scripts the lobby offers, in the lobby's order. |
 
-An `AIScript` has two fields:
+Each `AIScript` has two fields.
 
-- `Name`: the name to pass to `SetPlayerAI()`. It is the script's file name without `.ai`.
-- `Source`: `"builtin"` for the game's own AI, `"install"` for scripts in the game's install folder, and `"custom"` for scripts in your profile folder or in an enabled mod.
+- `Name` is the case-sensitive file name without `.ai`. `PromiDE` is the default AI and `RandomGame` is “AI (CD version)”. Unknown names fail and log an error.
+- `Source` is `"builtin"` (game), `"install"` (installation folder) or `"custom"` (profile or enabled mod).
 
-The game's default AI is named `PromiDE`; `RandomGame` is the AI the lobby shows as "AI (CD version)".
-
-`SetPlayerAI()` returns `false` when the name is not in `GetAvailableAIs()`. Names are case-sensitive. The game would replace an unknown name with its default AI when the match starts, so CONTROL refuses it instead and writes a log line.
-
-`GetAvailableAIs()` reads the AI folders on each call. A script that is in two places is listed twice. With **Multithreading** on, `SetPlayerAI()` returns `false` and `GetAvailableAIs()` returns an empty table.
-
-Slots at or after `GetPlayersCount()` are closed when the match starts, whatever their AI script. In a single-player setup, slot `0` is the human player; keep it human.
+`GetAvailableAIs()` scans folders each time and may list duplicates. With **Multithreading** on, the list is empty and `SetPlayerAI` returns `false`.
 
 ```lua
 function Load()
@@ -131,6 +113,8 @@ end
 
 ## Example
 
+**This starts a match** when the module loads in the menu.
+
 ```lua
 function Load()
     local options = GetCurrentGameOptions()
@@ -147,11 +131,11 @@ function Load()
 end
 ```
 
-[Automation & Session Control](session-control.md#session-control) describes `DispatchStartGame()`, including starting a new match after one has ended.
-
 ## Custom random map pools
 
-`SetRandomMapPoolLocations(locations)` takes a Lua array of `OptionsLocation` values. The game picks one of them when the match starts.
+**Known issue** — `DispatchStartGame()` can start Coastal instead of a map from the pool. Choose a single location with `SetLocation()` when the map matters.
+
+`SetRandomMapPoolLocations(locations)` accepts 1–256 `OptionsLocation` entries and returns `false` for other lengths. One entry acts like `SetLocation()`. Two or more make `GetLocation()` report `OptionsLocation.CUSTOM_MAP_POOL`.
 
 ```lua
 function Load()
@@ -168,27 +152,19 @@ function Load()
 end
 ```
 
-- The array must hold 1 to 256 locations. An empty or longer array returns `false`.
-- One location does the same as `SetLocation()`.
-- Two or more locations set the location to `OptionsLocation.CUSTOM_MAP_POOL`, and `GetLocation()` returns that value.
-
-Known issue since 1.1.0: a match started with `DispatchStartGame()` from a map pool starts the game's default map (Coastal) instead of a map from the pool.
-
 ## Random map seed and source
 
-| Method | Returns | Description |
-|--------|---------|-------------|
+A seed is the number the map generator starts with. Set the source and seed in single-player setup, before starting the game.
+
+| Method | Returns | Use |
+|---|---|---|
 | `GetRandomMapSeed()` | `number` or `nil` | The fixed seed set with `SetRandomMapSeed()`, or `nil` when the game picks the seed. |
 | `SetRandomMapSeed(seed)` | `boolean` | Sets a fixed map seed, `0` to `4294967295`, for the next match. |
 | `ClearRandomMapSeed()` | `boolean` | Removes the fixed seed. The game picks the seed again. |
 | `GetRandomMapSource()` | `RandomMapSource` or `nil` | The selected random map script, or `nil`. |
 | `SetRandomMapSource(source)` | `boolean` | Selects a random map script returned by `GetAvailableRandomMapSources()`. |
 
-- `SetRandomMapSeed()`, `ClearRandomMapSeed()` and `SetRandomMapSource()` work only in single-player setup. They return `false` during a match, in multiplayer, in a replay, and while a match is starting or quitting. CONTROL logs the reason.
-- They also return `false` when the matching flag of `GetRandomMapControlCapabilities()` is `false`: `requestedSeed` for the seed methods, `selection` for `SetRandomMapSource()`.
-- `SetRandomMapSource()` returns `false` for a source from an older catalog. After `RefreshRandomMapSources()`, get the sources again with `GetAvailableRandomMapSources()`.
-
-[Random Map Control](session-control.md#random-map-control) describes the catalog functions and the `RandomMapSource` type.
+Writes fail during a match, replay, multiplayer game, start or quit. Check [`requestedSeed` and `selection`](session-control.md#capabilities) for support. After refreshing the map list, [choose a fresh source](session-control.md#random-map-control).
 
 ## Option enums
 
@@ -214,7 +190,7 @@ Known issue since 1.1.0: a match started with `DispatchStartGame()` from a map p
 
 ### OptionsGameMode
 
-These are CONTROL's own numbers, not the game's internal game mode ids. CONTROL converts between the two, so a name keeps its value when a game update renumbers the modes. `UNAVAILABLE` is only returned by `GetGameMode()`; `SetGameMode()` rejects it.
+Use these stable names in Lua. `UNAVAILABLE` is read-only.
 
 | Name | Value |
 |------|-------|
@@ -289,9 +265,9 @@ These numbers differ from the [`VictoryCondition`](enums.md#victorycondition) va
 
 ### OptionsLocation
 
-Map ids for `SetLocation()` and `SetRandomMapPoolLocations()`. `CUSTOM_MAP_POOL` (`137`) stands for a custom map pool and `SCENARIO_MAP` (`-1`) for a scenario.
+Map IDs for `SetLocation()` and `SetRandomMapPoolLocations()`. `CUSTOM_MAP_POOL` (`137`) stands for a custom map pool and `SCENARIO_MAP` (`-1`) for a scenario.
 
-Common values:
+**Common values**
 
 | Name | Value |
 |------|-------|

@@ -1,10 +1,10 @@
-# Render API Examples
+# Overlay examples
 
-Complete `Render()` callbacks that use the functions from the [Render API](render-api.md) reference.
+Copy one example into your [module](getting-started.md) at a time. Leave **Multithreading** and **Tournament Mode** off. See the [Render API](render-api.md) for all functions and [overlay input](render-api.md#overlay-input) for a clickable button.
 
-## Screen-Space HUD
+## Screen-space HUD
 
-Draws the assigned player's resources on a rounded panel in the top-left corner.
+Show your resources in the top-left corner.
 
 ```lua
 local resources = {
@@ -26,41 +26,21 @@ function Render()
 end
 ```
 
-## Owned-Unit Overlay
+## Owned-unit overlay
 
-Fills the footprint of every villager of the assigned player. The color is a module setting the player can change in the CONTROL menu.
+[Highlight villagers](quick-example.md) with a color picker and an on/off switch.
 
-```lua
-function Load()
-    Settings.AddColor("Villager Color", Color(0, 255, 0, 90))
-end
+## World marker
 
-function Render()
-    local player = GetAssignedPlayer()
-    if not player then
-        return
-    end
-
-    local color = Settings.GetColor("Villager Color", Color(0, 255, 0, 90))
-    for _, villager in ipairs(player:GetObjectsByClass(UnitClass.VILLAGER)) do
-        RenderObjectBoundsFilled(villager, color)
-    end
-end
-```
-
-## World Marker
-
-Circles the object under the mouse cursor and labels it.
+Point at a visible unit to see its name.
 
 ```lua
 function Render()
     local player = GetAssignedPlayer()
-    if not player then
-        return
-    end
+    if not player then return end
 
     local hovered = player:GetMouseHoveredObject()
-    if hovered and hovered:IsAlive() then
+    if hovered and hovered:IsVisible() and hovered:IsAlive() then
         local pos = hovered:GetPosition()
         RenderWorldCircle(pos, 1.0, Color(255, 128, 0, 255), 2.0, 24)
         RenderWorldText(hovered:GetTypeName(), pos, 14.0, Color(255, 255, 255, 255))
@@ -68,9 +48,9 @@ function Render()
 end
 ```
 
-## Minimap Enemy Markers
+## Minimap enemy markers
 
-Marks every enemy town center on the minimap.
+Mark visible enemy town centers in red.
 
 ```lua
 function Render()

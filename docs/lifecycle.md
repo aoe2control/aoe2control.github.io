@@ -1,64 +1,41 @@
 # Lifecycle
 
-A module defines up to six global functions: `Load`, `Init`, `Update`, `Render`, `End` and `Unload`. All of them are optional. CONTROL looks them up by name after the entry file's top-level code has run, so define them as globals (`function Update()`, not `local function Update()`).
-
-Each player slot runs its own copy of the module with its own Lua state. Two slots that run the same module do not share variables.
+A **callback** is a function CONTROL calls for you. Define only the ones you need. Use global functions such as `function Update()`. CONTROL can't find a `local function Update()`.
 
 ## Callbacks
 
+| Callback | When it runs | What to put here |
+|---|---|---|
+| [`Load(playerId)`](#load) | The player slot becomes active | [Add settings](settings-api.md) |
+| [`Init()`](#init) | The game clock starts | Reset match data and read the map |
+| [`Update()`](#update) | Each update interval | Make decisions and [give orders](commands.md) |
+| [`Render()`](#render) | Each frame after `Init()` | [Draw and handle clicks](render-api.md) |
+| [`End(hasWon)`](#end) | The match ends or you leave it | Check the result |
+| [`Unload()`](#unload) | The module stops | Close connections and release resources |
+
 ### Load
 
-**When:** When the slot becomes active after the module file is loaded. A slot is active when it is turned on, **Enabled** in the MODULES menu is on, and the assigned player is in the current match (outside a match, every player counts as present). This can happen in the main menu, before any match.
-
-**Signature:** `Load(playerId)`. `playerId` is the slot's player number, 1 to 8. `GetAssignedPlayerId()` returns the same number.
-
-**Use for:** `Settings.Add*` calls and setup that needs only the player number.
-
-**Do not:** Rely on game state. Outside a match, game functions log `Game API function called before the game started` and return `nil` or a default value.
+`playerId` is 1–8, the same as `GetAssignedPlayerId()`. Both **MODULES** and the slot must be enabled. During a match, the assigned player must exist. In the main menu, any slot can load, so wait for `Init()` to read game data.
 
 ### Init
 
-**When:** Once per match, when the match is running and its game time is above 0. It runs again for the next match, and right away when you reload the module or turn its slot back on during a match.
-
-**Use for:** Per-match setup: reset caches, read the map, start an IPC server with `IPC.StartServer()`.
+Runs once per match after game time passes zero. Reloading or re-enabling a module mid-match runs `Init()` again.
 
 ### Update
 
-**When:** Every **Update Interval** seconds of game time (MODULES menu, default 1.0) while a match is running. It does not run while the game is paused, and runs more often in real time at higher game speeds.
-
-**Use for:** Decisions and game commands. Game commands belong here; see [Commands outside Update](#commands-outside-update).
-
-If the game falls behind by more than one interval, the missed updates are dropped, not run back to back. `GetModuleTelemetry()` counts them in `skippedIntervals`.
-
-In **Tournament Mode**, the part of an `Update()` call above 20 ms is added to the next interval.
+The default interval is one **game second**. Faster game speeds mean more calls per real second. Pausing stops updates. CONTROL skips missed intervals and counts them in `GetModuleTelemetry().skippedIntervals`.
 
 ### Render
 
-**When:** Every frame while a match is running, after `Init()`. It is not called while **Multithreading** is on.
-
-**Use for:** Drawing with the [Render API](render-api.md). Draw functions (`Render*`) raise an error when called from any other callback. In **Tournament Mode** they do nothing.
+Keep it short. Drawing and [overlay input](render-api.md#overlay-input) raise errors outside `Render()`. **Multithreading** skips this callback. **Tournament Mode** disables drawing and input.
 
 ### End
 
-**Signature:** `End(hasWon)`
-
-**When:** Once per match: when the match or replay ends, or when the player leaves a running match. Opening the tech tree, options, hotkeys, save or load screen during a match does not end it.
-
-**Parameters:** `hasWon` is `true` when the assigned player won. It is `false` when the player leaves the match and at the end of a replay.
-
-**Use for:** Final reads and cleanup. Game state can still be read while the end screen is shown. Game commands do nothing here.
+`hasWon` is true if the assigned player won. Leaving a match or finishing a replay gives `false`. You can read results on the end screen. Opening the tech tree or a game menu doesn't end the match.
 
 ### Unload
 
-**When:** Once when the module stops running in its slot:
-
-- the slot or **Enabled** in the MODULES menu is turned off, or the assigned player is not in the current match,
-- another module is selected, the module is removed, or the same module is selected again to reload it,
-- CONTROL is unloaded.
-
-**Use for:** Cleanup that must also run when no match ended, such as `IPC.StopServer()`.
-
-`Unload` can run without `End`, for example when you turn a slot off during a match. When the slot becomes active again, `Load()` runs again and the module keeps its variables. Selecting the module again in the **Module** list reloads it from its files.
+Disabling a slot, switching modules, losing the assigned player or unloading CONTROL can trigger `Unload()` without `End()`. Close pipes here with `IPC.StopServer()`.
 
 ## Order
 
@@ -74,18 +51,12 @@ flowchart LR
     E -.-> Un
 ```
 
-The entry file's top-level code runs when the module is loaded: when you select it, when CONTROL starts with it assigned, and when you reload it. `require` calls at the top level run at the same time.
+Each slot has its own variables. Re-enabling a slot keeps them and calls `Load()` again. Selecting the module again **reloads the files**, including top-level code and `require` calls.
 
 ## Errors
 
-- A Lua error in the top-level code or any callback is shown in the player's section of the CONTROL menu and written to the log.
-- After an error in `Update()` or `Render()`, CONTROL stops calling that function for the rest of the match. It runs again when the next match starts, or after a reload. Until then the error stays in the CONTROL menu.
-- A callback, including the top-level code, that runs longer than 1 second is stopped with an error. See [Limits](limits.md#callback-time-limit).
+Check the player's section or **DEBUG → Show Log**. If `Update()` or `Render()` fails, that callback stops until you reload or start another match. Each callback and the entry file's top-level code have a [one-second limit](limits.md#callback-time-limit).
 
 ## Commands outside Update
 
-Game commands (the Commands section of the [Game API](commands.md)) are meant for `Update()`.
-
-- When **Tournament Mode** is off, a command called from another callback still runs, and CONTROL logs a warning once per module load.
-- When **Tournament Mode** is on, CONTROL refuses it and logs an error once per module load.
-- During a replay, commands are refused.
+Issue orders in `Update()`. Outside it, CONTROL normally warns once per module load. **Tournament Mode** refuses those orders. Replays refuse all gameplay orders.

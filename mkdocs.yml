@@ -21,6 +21,10 @@ theme:
 
 docs_dir: docs
 
+validation:
+  links:
+    anchors: warn
+
 markdown_extensions:
   - pymdownx.highlight
   - pymdownx.superfences:
@@ -50,24 +54,24 @@ extra_css:
 
 nav:
   - Home: index.md
-  - Getting Started:
+  - Get started:
     - getting-started.md
     - quick-example.md
     - headless-mode.md
-  - Interface & Configuration:
+  - Menu & files:
     - interface-options.md
     - config-location.md
-  - Scripting Fundamentals:
+  - Lua basics:
     - lifecycle.md
     - module-system.md
   - Game API:
     - commands.md
     - session-control.md
     - facts.md
-  - Render API:
+  - Overlays:
     - render-api.md
     - render-api-examples.md
-  - Types & Enums:
+  - Types & enums:
     - types.md
     - game-options.md
     - enums.md

@@ -2,60 +2,39 @@
 description: "Start, restart, resign and quit matches, load saves and replays, edit the match setup, and choose random maps and seeds from Lua in AoE2Control."
 ---
 
-# Automation & Session Control
+# Match automation
 
-These functions start, restart, resign and quit matches, load saves and replays, and choose the random map and seed of the next match. They work from the game's menus, so a module can drive the game without clicks.
+Start a single-player game, load a replay or return to the menu from Lua. These calls don't count toward the command limit. **Turn off Multithreading and Tournament Mode** for automation. Both block `Dispatch*` and `RefreshRandomMapSources()`. Tournament Mode also blocks the save list and map queries.
 
-They are not game commands: the [command rules](commands.md#command-rules) do not apply to them. The `Dispatch*` functions and `RefreshRandomMapSources()` are blocked with **Multithreading** or **Tournament Mode** on. **Tournament Mode** also blocks `GetAvailableSaveFiles()` and the other random-map functions on this page. A blocked call logs an error once per module load and returns `false`, `nil` or an empty table.
+## Engine control
 
-## Engine Control
+To hide CONTROL or unload it, use [`SetEngineUIVisibility` or `UnloadEngine`](commands.md#engine).
 
-`SetEngineUIVisibility()` and `UnloadEngine()` are listed under [Engine](commands.md#engine).
+## Session control
 
-## Session Control
+`true` means the game accepted the request. Check the result in a later callback. Never wait in a loop.
 
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `DispatchStartGame` | `()` | `boolean` | Starts a single-player match with the current setup. |
-| `DispatchRestartGame` | `()` | `boolean` | Restarts the current single-player match or replay with the same setup. |
-| `DispatchResignGame` | `()` | `boolean` | Resigns the current match. |
-| `DispatchQuitGame` | `()` | `boolean` | Leaves the current single-player match and returns to the menu. |
-| `DispatchLoadGame` | `(saveGameFileName)` | `boolean` | Loads a save or replay from the game's load list. |
-| `GetAvailableSaveFiles` | `()` | `string[]` | Returns the file names in the game's load list, such as `"MyGame.aoe2spg"` or `"MyMatch.aoe2record"`. |
-| `GetCurrentGameOptions` | `()` | `GameOptions` or `nil` | Returns the setup of the next or current match, or `nil` when the game has none. |
+| Function | Returns | When to use it |
+|---|---|---|
+| `DispatchStartGame()` | `boolean` | In the menu, start the current setup. From a match end screen, reuse the setup, map source and seed request. From a replay end screen, play it again. |
+| `DispatchRestartGame()` | `boolean` | Restart a running or finished single-player game or replay. |
+| `DispatchResignGame()` | `boolean` | Resign a live match. Unavailable in replays. |
+| `DispatchQuitGame()` | `boolean` | Leave a single-player match for the menu. Unavailable in replays. |
+| `GetAvailableSaveFiles()` | `string[]` | Read file names from the game's load list. |
+| `DispatchLoadGame(saveGameFileName)` | `boolean` | Outside a match, pass an exact listed file name without a path. `.aoe2record` loads a replay. |
+| `GetCurrentGameOptions()` | `GameOptions` or `nil` | Read the current or next setup. |
 
-`true` means the game accepted the request. The match or menu change happens over the next frames, so check the result in a later callback.
+Multiplayer blocks start, restart, quit and load. A running match or missing setup blocks a new start. Wait for any pending start or quit to finish before requesting another.
 
-`DispatchStartGame()` does different things depending on where the game is:
+For a failed start or quit, check `[SESSION_START]` or `[SESSION_QUIT]` in the log. CONTROL retries a stalled quit after 5 seconds and gives up on either operation after 30 seconds.
 
-- In the menu, it starts a match with the current `GameOptions`.
-- On the end screen of a single-player match, it leaves that match and starts a new one with the same `GameOptions`, map source and seed request.
-- On the end screen of a replay, it plays the replay again, like `DispatchRestartGame()`.
+## Working with `GameOptions`
 
-It returns `false` while a match is running, in multiplayer, when `GetCurrentGameOptions()` returns `nil`, and while an earlier start or quit is still in progress. CONTROL logs the reason as `[SESSION_START] rejected=<reason>`.
+Check `GetCurrentGameOptions()` for `nil`, [set the options](game-options.md), then call `DispatchStartGame()`. **Player 1 uses setup index 0.**
 
-The other functions return `false` in these cases:
+## Random map control
 
-| Function | Returns `false` when |
-|----------|----------------------|
-| `DispatchRestartGame` | The game is multiplayer, or there is no running match, ended match or replay end screen. |
-| `DispatchResignGame` | No match is running, or a replay is playing. |
-| `DispatchQuitGame` | The game is in the menu, multiplayer or a replay, or an earlier start or quit is still in progress. Logged as `[SESSION_QUIT] rejected=<reason>`. |
-| `DispatchLoadGame` | A match is running, the game is multiplayer, or the name is not in `GetAvailableSaveFiles()`. |
-
-A start or quit that has not finished after 30 seconds gives up. When the game's quit makes no progress for 5 seconds, CONTROL asks it to quit again.
-
-`DispatchLoadGame()` takes a file name exactly as `GetAvailableSaveFiles()` returns it, not a path. A file ending in `.aoe2record` loads as a replay.
-
-## Working With `GameOptions`
-
-`GetCurrentGameOptions()` returns the match setup. Change it, then call `DispatchStartGame()`. Check the result for `nil` before you use it.
-
-[GameOptions](game-options.md) lists every method and enum, and [when the setters work](game-options.md#when-methods-work).
-
-## Random Map Control
-
-These functions list the random maps the game knows, select one for the next match, and read the map and seed of the running match. Select a map and seed with the `GameOptions` methods `SetRandomMapSource()` and `SetRandomMapSeed()`.
+Use `SetRandomMapSource()` and `SetRandomMapSeed()` on [GameOptions](game-options.md#random-map-seed-and-source) before launch. The `GetEffective…` calls tell you what actually loaded. They return `nil` outside a running match.
 
 | Function | Returns | Description |
 |----------|---------|-------------|
@@ -66,13 +45,13 @@ These functions list the random maps the game knows, select one for the next mat
 | `GetEffectiveRandomMapSeed()` | `number` or `nil` | Returns the map seed of the running match. |
 | `GetEffectiveRandomMapSource()` | `RandomMapSource` or `nil` | Returns the random map of the running match. |
 
-`RefreshRandomMapSources()` works only while no single-player match is running: in the menus or on a match's end screen. It returns `nil` while a match runs, while a replay is loaded, in multiplayer, while a start or quit is in progress, or when the list cannot be read. CONTROL logs the reason as `[RMS_CONTROL] operation=refresh rejected=<reason>`. Each refresh increases the catalog generation. `SetRandomMapSource()` rejects a source from an earlier generation, so call `GetAvailableRandomMapSources()` again after a refresh.
+Refresh in the menu or on a single-player end screen. A replay, multiplayer game, running match, pending start or quit, or unreadable list gives `nil`. Check `[RMS_CONTROL]` in the log.
 
-`GetEffectiveRandomMapSeed()` and `GetEffectiveRandomMapSource()` return `nil` when no match is running, including on the end screen.
+**After every refresh**, call `GetAvailableRandomMapSources()` again. Each list has a new version (`CatalogGeneration`). Earlier entries no longer work.
 
 ### Capabilities
 
-`GetRandomMapControlCapabilities()` returns a table of flags. A flag is `false` when CONTROL could not find the game function it needs on this game build. Other CONTROL features keep working.
+`GetRandomMapControlCapabilities()` reports support for this build. A false flag affects only that feature.
 
 | Field | Meaning |
 |-------|---------|
@@ -90,9 +69,9 @@ These functions list the random maps the game knows, select one for the next mat
 | `structuredStartStatus` | Always `true`. |
 | `directPath`, `inlineSource`, `atomicFreshStart` | Always `false`. Lua cannot load a map script from an arbitrary path or from a string. |
 
-### Start Status
+### Start status
 
-`GetRandomMapStartStatus()` returns:
+Check `GetRandomMapStartStatus().canStart` before starting a new match.
 
 | Field | Type | Meaning |
 |-------|------|---------|
@@ -106,11 +85,18 @@ These functions list the random maps the game knows, select one for the next mat
 | `cleanStartContract` | `string` | Always `"explicit-quit-then-start"`. |
 | `capabilityRevision` | `number` | `2`. |
 
-`code` is one of `"ready"`, `"fresh_start_capability_unavailable"`, `"game_options_unavailable"`, `"multiplayer_not_supported"`, `"replay_not_supported"`, `"explicit_clean_end_required"` (a match is running: call `DispatchQuitGame()` first), `"lifecycle_transition_pending"`, `"rms_session_safety_unknown"` or `"rms_session_safety_changing"` (the game is between states; try again later).
+| `code` | What to do |
+|---|---|
+| `ready` | Start the match. |
+| `explicit_clean_end_required` | Call `DispatchQuitGame()` first. |
+| `lifecycle_transition_pending`, `rms_session_safety_unknown`, `rms_session_safety_changing` | Check again later. |
+| `game_options_unavailable` | Wait for a setup. |
+| `multiplayer_not_supported`, `replay_not_supported` | Return to single-player setup. |
+| `fresh_start_capability_unavailable` | Check [capabilities](#capabilities). |
 
 ### `RandomMapSource`
 
-A `RandomMapSource` is one entry of the random-map list. Its properties are read-only. Each also has a `Get...()` method, such as `source:GetDisplayName()`.
+Each map has read-only properties. `source.DisplayName` and `source:GetDisplayName()` return the same value.
 
 | Property | Type | Meaning |
 |----------|------|---------|
@@ -123,11 +109,17 @@ A `RandomMapSource` is one entry of the random-map list. Its properties are read
 | `AuthoredSourceSha256` | `string` or `nil` | The SHA-256 hash of a local mod's `.rms` file, up to 16 MiB. |
 | `CatalogGeneration` | `number` | The catalog generation this value belongs to. |
 
-Besides the game's own list, CONTROL lists every `.rms` file in the local mods of your game profiles: `%USERPROFILE%\Games\Age of Empires 2 DE\<profile id>\mods\local\<mod name>\resources\_common\random-map-scripts\`. To use a new or changed script, save it there, call `RefreshRandomMapSources()` and select it from the new list. CONTROL does not copy map files.
+Save local `.rms` files under the folder below, then refresh the list. CONTROL reads the files in place.
 
-The separate RMS IDE tool (AoE2RMSIDE) talks to CONTROL through its own interface, not through these Lua functions.
+```text
+%USERPROFILE%\Games\Age of Empires 2 DE\<profile id>\mods\local\<mod name>\resources\_common\random-map-scripts\
+```
 
-## Example: Configure And Start A Match
+[AoE2RMSIDE](aoe2rmside/index.md) uses a separate connection.
+
+## Example — Configure and start a match
+
+Run each example separately from the main menu. This one sets Player 1's civilization and restarts the match each time it ends.
 
 ```lua
 function Load()
@@ -136,8 +128,9 @@ function Load()
         return
     end
 
-    options:SetPlayerCivilization(0, OptionsCivilization.KOREANS)
-    DispatchStartGame()
+    if options:SetPlayerCivilization(0, OptionsCivilization.KOREANS) then
+        DispatchStartGame()
+    end
 end
 
 function End()
@@ -145,21 +138,24 @@ function End()
 end
 ```
 
-## Example: Start A Local Mod Map With A Fixed Seed
+## Example — Start a local mod map with a fixed seed
+
+Replace `MyMap` with the script's file name without `.rms`.
 
 ```lua
 function Load()
     local options = GetCurrentGameOptions()
-    if not options or not GetRandomMapControlCapabilities().selection then
+    local caps = GetRandomMapControlCapabilities()
+    if not options or not caps or not caps.selection or not caps.requestedSeed then
         return
     end
 
-    RefreshRandomMapSources()
+    if not RefreshRandomMapSources() then return end
     for _, source in ipairs(GetAvailableRandomMapSources()) do
         if source.SourceKind == "local-mod" and source.DisplayName == "MyMap" then
-            options:SetRandomMapSource(source)
-            options:SetRandomMapSeed(12345)
-            DispatchStartGame()
+            if options:SetRandomMapSource(source) and options:SetRandomMapSeed(12345) then
+                DispatchStartGame()
+            end
             return
         end
     end
@@ -174,24 +170,15 @@ function Init()
 end
 ```
 
-## Example: Load The First Replay
+## Example — Load the first replay
 
 ```lua
-function string:endswith(ending)
-    return ending == "" or self:sub(-#ending) == ending
-end
-
 function Load()
-    for _, v in ipairs(GetAvailableSaveFiles()) do
-        if v:endswith(".aoe2record") then
-            Log("Loading " .. v)
-            DispatchLoadGame(v)
-            break
+    for _, name in ipairs(GetAvailableSaveFiles()) do
+        if name:match("%.aoe2record$") then
+            DispatchLoadGame(name)
+            return
         end
     end
-end
-
-function End()
-    DispatchRestartGame()
 end
 ```

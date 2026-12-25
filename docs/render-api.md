@@ -4,46 +4,46 @@ description: "Reference for the AoE2Control Render API, including screen-space, 
 
 # Render API
 
-The Render API draws overlays on the game screen, in the game world and on the minimap.
+Draw in `Render()`. Use [overlay input](#overlay-input) for clickable buttons and keyboard shortcuts. For ready-to-run code, see [overlay examples](render-api-examples.md).
 
-- Call the draw functions (`Render*`) only from your module's `Render()` callback. Anywhere else they raise an error, for example `RenderLine can only be called from Render() (called during Update).` If `Render()` raises an error, CONTROL stops calling it until the next match or a reload.
-- Screen, world and minimap queries such as `GetScreenSize` and `WorldToScreen` work in any callback. [Overlay input](#overlay-input) requires `Render()`.
-- The Render API does not work while **Multithreading** or **Tournament Mode** is enabled. The query functions return zero values (`false` for `IsOnScreen` and `IsWorldPosOnScreen`). With Multithreading, CONTROL does not call `Render()`; with Tournament Mode, `Render()` runs but the draw functions draw nothing.
-- Colors are `Color(r, g, b, a)` values with components from 0 to 255; see [Color](types.md#color).
+- Calling `Render*` or `Input.*` outside `Render()` raises an error. An uncaught error stops that callback until reload or the next match.
+- Queries like `GetScreenSize()` work in any callback. **Multithreading** skips `Render()`. **Tournament Mode** runs it without drawing or capturing input. Both modes return zero or false for queries.
 
-Parameters in square brackets are optional; the default is given in the description.
+## Coordinate spaces
 
-## Coordinate Spaces
+| Space | Position | Use for |
+|---|---|---|
+| Screen | `Vector2` in pixels from the top left | Fixed labels and buttons |
+| World | `Vector3` in tiles from `Object:GetPosition()`. `z` is height. | Unit highlights and building sites |
+| Minimap | World position projected onto the minimap | Dots, lines and rectangles |
 
-| Space | Units | Use for |
-|-------|-------|---------|
-| **Screen** | `Vector2` in pixels; `(0, 0)` is the top-left corner of the game window. | HUD, labels, fixed UI. |
-| **World** | `Vector3` in tiles, as returned by `Object:GetPosition()`; `z` is the height. | Unit highlights, placement markers, tactical overlays. |
-| **Minimap** | World positions, drawn at their place on the minimap. | Strategic indicators on the minimap. |
+Square brackets mark optional arguments. Use [Color](types.md#color) for all colors.
 
-## Screen Space
+## Screen space
 
 | Function | Signature | Description |
 |----------|-----------|-------------|
-| `GetScreenSize` | `()` | Returns the game window size in pixels as `Vector2`. |
-| `IsOnScreen` | `(position)` | Returns whether a `Vector2` screen position is inside the game window. |
-| `RenderText` | `(text, position, size, color, center, [border])` | Draws text with a font size of `size` pixels. The text is centered vertically on `position.y`; with `center = true` it is also centered horizontally on `position.x`, otherwise it starts there. `border` (default `true`) adds a black outline. |
-| `RenderLine` | `(from, to, color, thickness)` | Draws a line. |
-| `RenderCircle` | `(position, radius, color, thickness, [segments])` | Draws a circle outline. Without `segments`, or with `0`, the segment count follows the radius. |
-| `RenderCircleFilled` | `(position, radius, color, [segments])` | Draws a filled circle. |
-| `RenderRect` | `(from, to, color, rounding, roundingCornersFlags, thickness)` | Draws a rectangle outline between two corners. `rounding` is the corner radius in pixels. |
-| `RenderRectFilled` | `(from, to, color, rounding, roundingCornersFlags)` | Draws a filled rectangle. |
+| `GetScreenSize` | `()` | Window size in pixels (`Vector2`). |
+| `IsOnScreen` | `(position)` | Is the point inside the window? |
+| `RenderText` | `(text, position, size, color, center, [border])` | Font size in pixels. Vertically centered at `y`. Starts at `x` unless `center` is true. Black outline by default. |
+| `RenderLine` | `(from, to, color, thickness)` | Line between two points. |
+| `RenderCircle` | `(position, radius, color, thickness, [segments])` | Circle outline. Omit `segments` or use 0 to choose automatically. |
+| `RenderCircleFilled` | `(position, radius, color, [segments])` | Filled circle. |
+| `RenderRect` | `(from, to, color, rounding, roundingCornersFlags, thickness)` | Outline between opposite corners. `rounding` is the corner radius in pixels. |
+| `RenderRectFilled` | `(from, to, color, rounding, roundingCornersFlags)` | Filled rectangle. |
 
-`roundingCornersFlags` selects the corners that `rounding` applies to: `0` for all corners, or the sum of `1` (top-left), `2` (top-right), `4` (bottom-left) and `8` (bottom-right). With `rounding = 0` the value has no effect.
+For rounded corners, use `roundingCornersFlags = 0` for all or add the flags you want. Top left is 1, top right 2, bottom left 4 and bottom right 8. With `rounding = 0`, flags have no effect.
 
 ## Overlay input
 
-Draw your own controls and register their input in the same `Render()` call. The CONTROL menu can stay closed. Use the same screen coordinates for drawing and hit testing.
+Keep the CONTROL menu closed. Draw your own controls and register them **every frame** in `Render()`. Registrations take effect after that frame.
 
 | Function | Returns | Behavior |
 |----------|---------|----------|
-| `Input.Button(id, from, to)` | `boolean` | Registers an invisible rectangle. Returns `true` once for each completed left click, at most once per frame. |
-| `Input.CaptureKey(vkCode)` | No value | Captures presses of one keyboard key, including repeats, matching typed characters and release. Use a [Key](enums.md#key) value such as `Key.H`. |
+| `Input.Button(id, from, to)` | `boolean` | Marks an invisible rectangle. True once per completed left click, at most once per frame. |
+| `Input.CaptureKey(vkCode)` | No value | Captures a [key](enums.md#key) press, repeats, typed characters and release, including in chat. |
+
+Click **Help**, then hold **H**. The label changes and the game skips its Town Center shortcut. Click **Close** to restore the shortcut.
 
 ```lua
 local showHelp = false
@@ -65,56 +65,68 @@ function Render()
 end
 ```
 
-In this example, clicking **Help** reserves H for the overlay. Holding H changes the label without selecting the Town Center. Click **Close** to restore the shortcut.
-
 ### Button behavior
 
-- Give each button a stable string ID of 1 to 64 bytes, unique within that module instance's frame. Each instance can register up to 128 buttons per frame.
-- Pass finite `Vector2` corners in pixels. The top and left edges are inside the rectangle. The bottom and right edges are outside. Width and height must be positive.
-- The last registered button wins where rectangles overlap. Press and release over the same button to click. Releasing outside cancels the click. A drag that starts outside stays with the game.
-- A click between frames still counts. CONTROL keeps up to 32 pending clicks per button. Removing a button drops its pending clicks.
+- Use the same pixel coordinates for drawing and input. Pass finite `Vector2` corners from top left to bottom right. Width and height must be positive. Top and left edges count. Bottom and right edges don't.
+- Press and release on the same button. Releasing outside cancels. A drag starting outside stays with the game. The last registered button wins overlaps.
+- Give each button a stable ID of 1–64 bytes, unique within its module instance. Each instance allows 128 buttons per frame.
+- CONTROL saves up to 32 clicks per button between frames. Removing the button discards pending clicks.
 
 ### Key capture and limits
 
-- Call both functions every frame that you need them. New registrations take effect after the frame. The recipient of a press keeps its release, even if a panel opens or closes in between.
-- Call `Input.CaptureKey` before the user presses the key. Waiting until `IsKeyPressed()` returns `true` is too late. You can still read the held state. Capturing a letter also suppresses it in game chat.
-- Use keyboard virtual-key codes from 8 to 254. Mouse buttons and `Key.None` raise an error. For a configurable shortcut, skip capture when the binding is unset.
-- Capture handles game-window messages. Actions that read the keyboard directly can still run. Holding **Right Arrow** still scrolls the camera on game build 101.103.57257.0. CONTROL's menu and unload shortcuts remain available.
-- The CONTROL menu has priority when using its controls. Losing focus, unloading a module or ending a match clears its input. A failed `Render()` discards that module's registrations.
-- Outside `Render()` both functions raise an error. With **Tournament Mode** on, `Input.Button` returns `false` and neither function captures input. With **Multithreading** on, `Render()` does not run.
+**Register before the press.** `IsKeyPressed()` can still read a held key. Once it returns true, the game may already have the press.
 
-## World and Minimap Space
+- Use keyboard codes 8–254. Skip unset shortcuts. `Key.None` and mouse buttons raise an error.
+- Capture blocks game-window messages. Games can also read keys directly. **Right Arrow can still scroll the camera** on build 101.103.57257.0. CONTROL's menu and unload shortcuts still work.
+- Whoever gets a press keeps its release, even if a panel closes. CONTROL's menu takes priority over module controls.
+- Losing focus, unloading or ending the match clears input. A failed `Render()` discards that module's registrations. In Tournament Mode, `Input.Button` returns false.
+
+## World and minimap space
+
+### Convert coordinates
 
 | Function | Signature | Description |
 |----------|-----------|-------------|
-| `IsWorldPosOnScreen` | `(worldPos)` | Returns whether a world position is inside the game window. |
-| `WorldToScreen` | `(worldPos)` | Converts a world position to a screen position. |
-| `WorldToMinimap` | `(worldPos)` | Converts a world position to the screen position of that point on the minimap. Ignores `z`. |
-| `GetZoom` | `()` | Returns the camera zoom factor. |
-| `GetCameraPosition` | `()` | Returns the world position at the center of the screen as `Vector2` (`x`, `y` in tiles). |
-| `RenderWorldLine` | `(from, to, color, [thickness])` | Draws a line between two world positions. `thickness` defaults to `2`. Skipped when both ends are off screen. |
-| `RenderWorldRect` | `(worldPos, width, height, color, [thickness])` | Draws a rectangle outline on the ground, centered on `worldPos`. `width` and `height` are in tiles along the map's `x` and `y` axes. `thickness` defaults to `2`. |
-| `RenderWorldRectFilled` | `(worldPos, width, height, color)` | Draws a filled rectangle on the ground. |
-| `RenderWorldCircle` | `(worldPos, radius, color, [thickness], [segments])` | Draws a circle outline around a world position. The circle is round on screen, not flattened onto the ground; `radius` is in tile widths. `thickness` defaults to `2`, `segments` to `16`. Skipped when the center is off screen. |
-| `RenderWorldCircleFilled` | `(worldPos, radius, color, [segments])` | Draws a filled circle. `segments` defaults to `16`. Skipped when the center is off screen. |
-| `RenderWorldText` | `(text, worldPos, size, color, [center], [border])` | Draws text at a world position. `center` and `border` default to `true`. Skipped when the position is off screen. |
-| `RenderObjectBounds` | `(object, color, [thickness])` | Draws the outline of an object's footprint on the ground: a rectangle of `2 × ObjectAttribute.RADIUS_X` by `2 × ObjectAttribute.RADIUS_Y` tiles. `thickness` defaults to `2`. Skipped when the object's center is off screen. |
-| `RenderObjectBoundsFilled` | `(object, color)` | Fills the same footprint. Skipped when the object's center is off screen. |
-| `RenderMinimapDot` | `(worldPos, radius, color)` | Draws a filled dot on the minimap. `radius` is in pixels. |
-| `RenderMinimapLine` | `(worldPosFrom, worldPosTo, thickness, color)` | Draws a line on the minimap. `thickness` comes before `color`. |
-| `RenderMinimapRect` | `(worldPos, width, height, color, thickness)` | Draws a rectangle outline on the minimap, centred on `worldPos`, `width` tiles along `x` and `height` tiles along `y`. |
-| `RenderMinimapRectFilled` | `(worldPos, width, height, color)` | Draws a filled rectangle on the minimap, centred on `worldPos`, `width` tiles along `x` and `height` tiles along `y`. |
+| `IsWorldPosOnScreen` | `(worldPos)` | Is the world point on screen? |
+| `WorldToScreen` | `(worldPos)` | World point to screen pixels. |
+| `WorldToMinimap` | `(worldPos)` | World point to minimap pixels on screen. Ignores `z`. |
+| `GetZoom` | `()` | Camera zoom factor. |
+| `GetCameraPosition` | `()` | Center of the view as `Vector2` in tiles. |
 
-World-space line thickness, `RenderWorldCircle` radii and `RenderWorldText` sizes are multiplied by the zoom factor, so they keep their size relative to the map when the player zooms. Minimap sizes are not.
+### Draw on the map
+
+Default thickness is 2. Zoom scales line thickness, circle radii and text size. Circles, labels and object bounds disappear when their center is off screen.
+
+| Function | Signature | Description |
+|----------|-----------|-------------|
+| `RenderWorldLine` | `(from, to, color, [thickness])` | Line between world points. Skipped if both ends are off screen. |
+| `RenderWorldRect` | `(worldPos, width, height, color, [thickness])` | Ground outline centered on `worldPos`. Width and height follow the map axes in tiles. |
+| `RenderWorldRectFilled` | `(worldPos, width, height, color)` | Filled ground rectangle. |
+| `RenderWorldCircle` | `(worldPos, radius, color, [thickness], [segments])` | Round on screen. Radius in tile widths. Default 16 segments. |
+| `RenderWorldCircleFilled` | `(worldPos, radius, color, [segments])` | Filled circle. Default 16 segments. |
+| `RenderWorldText` | `(text, worldPos, size, color, [center], [border])` | Label at a world point. `center` and `border` default to true. |
+| `RenderObjectBounds` | `(object, color, [thickness])` | Footprint outline. Width and height are twice `ObjectAttribute.RADIUS_X` and `RADIUS_Y`. |
+| `RenderObjectBoundsFilled` | `(object, color)` | Filled footprint. |
+
+### Draw on the minimap
+
+Minimap sizes stay fixed as the camera zooms.
+
+| Function | Signature | Description |
+|----------|-----------|-------------|
+| `RenderMinimapDot` | `(worldPos, radius, color)` | Filled dot. Radius in pixels. |
+| `RenderMinimapLine` | `(worldPosFrom, worldPosTo, thickness, color)` | Line. Pass `thickness` before `color`. |
+| `RenderMinimapRect` | `(worldPos, width, height, color, thickness)` | Outline centered on `worldPos`. Width and height in tiles. |
+| `RenderMinimapRectFilled` | `(worldPos, width, height, color)` | Filled rectangle with the same dimensions. |
 
 ## Example
+
+Outline your town centers and label each one.
 
 ```lua
 function Render()
     local player = GetAssignedPlayer()
-    if not player then
-        return
-    end
+    if not player then return end
 
     local color = Color(255, 0, 0, 120)
     for _, tc in ipairs(player:GetTownCenters()) do
@@ -123,5 +135,3 @@ function Render()
     end
 end
 ```
-
-More examples: [Render API Examples](render-api-examples.md).

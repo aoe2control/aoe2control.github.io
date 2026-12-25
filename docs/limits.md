@@ -1,18 +1,16 @@
 # Limits
 
-This page lists the limits and restrictions that apply to modules.
+If a function fails, check **DEBUG → Show Log**, the [callback](lifecycle.md) and which modes are on.
 
-## Callback Time Limit
+## Callback time limit
 
-A callback, including the entry file's top-level code, may run for at most 1 second. After that CONTROL stops it with the Lua error `callback ran longer than the 1000 ms limit`. Time spent inside a single CONTROL function call is not interrupted.
+Each callback and the entry file's top-level code have **1 second**. CONTROL raises `callback ran longer than the 1000 ms limit` when time runs out. It finishes any single CONTROL function already running before checking again.
 
-While a callback runs on the game's thread, the game waits for it. Keep `Update()` and `Render()` short.
-
-When `Update()` or `Render()` ends with an error, this one included, CONTROL stops calling it for the rest of the match. It runs again when the next match starts, or after a reload.
+An uncaught error stops that `Update()` or `Render()` until reload or the next match.
 
 ### Spreading work over updates
 
-Handle part of a long list in each `Update()` and continue where the previous call stopped. `GetClockMs()` measures how long the current call has run. Keep ids, not `Object` values, between calls (see [Keeping references](facts.md#keeping-references)).
+Save [IDs between calls](facts.md#keeping-references). This loop stops after roughly 5 ms of processing and resumes on the next update.
 
 ```lua
 local ids = {}
@@ -24,11 +22,13 @@ end
 
 function Update()
     if nextIndex > #ids then
-        ids = GetObjectStates(GetAssignedPlayer():GetPlayerObjects()).id
+        local player = GetAssignedPlayer()
+        if not player then return end
+        ids = GetObjectStates(player:GetPlayerObjects()).id
         nextIndex = 1
     end
     local started = GetClockMs()
-    while nextIndex <= #ids and GetClockMs() - started < 100 do
+    while nextIndex <= #ids and GetClockMs() - started < 5 do
         local object = GetObjectById(ids[nextIndex])
         if object then
             HandleObject(object)
@@ -40,7 +40,7 @@ end
 
 ### Catching the time-limit error
 
-`pcall` catches the time-limit error like any other Lua error, so the callback is not stopped. The time is still used up: CONTROL checks it every 10,000 Lua instructions and raises the error again at the next check. After a caught time-limit error, return from the callback in a few statements.
+Return immediately if `pcall` catches a timeout. It doesn't reset the timer. CONTROL checks every 10,000 Lua instructions and can raise the error again.
 
 ```lua
 local lastError = nil
@@ -58,55 +58,37 @@ function Update()
 end
 ```
 
-## Module Depth
+## Module depth
 
-- **Module discovery:** entry files in `modules\` and up to three folders below it. See [Module System](module-system.md#discovery-rules).
-- **require:** names with up to four dot-separated parts, such as `require("ai.economy.farms.mill")`. A fifth part makes `require` log an error and return `nil`. See [require Behavior](module-system.md#require-behavior).
+CONTROL looks [three folders deep](module-system.md#discovery-rules). [`require`](module-system.md#require-behavior) allows four dot-separated parts.
 
 ## Multiplayer
 
-- In a multiplayer match, modules run only when the match has cheats enabled. Without cheats, CONTROL treats the match as not running: `Init()`, `Update()` and `Render()` are not called.
-- If CONTROL cannot tell whether a match is multiplayer, it treats it as multiplayer.
-- The [Agent Bridge](agent-bridge.md) is not available in multiplayer, even with cheats enabled.
+Modules require cheats in multiplayer. If CONTROL can't identify the mode, it assumes multiplayer. Without cheats it skips `Init()`, `Update()` and `Render()`. The [Agent Bridge](agent-bridge.md) is unavailable in all multiplayer games.
 
 ## Performance
 
-- `Render()` runs every frame. Do expensive work in `Update()` and keep `Render()` to drawing.
-- `GetClockMs()` and `GetModuleTelemetry()` measure a module's own cost. The **Module Telemetry** view in the DEBUG menu shows every module and CONTROL's share of the frame. See [Interface Options](interface-options.md#debug-submenu).
-- In **Tournament Mode**, the part of an `Update()` call above 20 ms is added to the next update interval.
+Keep frame-by-frame work small. Measure elapsed time with `GetClockMs()` or inspect [Module Telemetry](interface-options.md#debug-submenu). Move expensive scans into `Update()`.
 
 ## Sandbox
 
-Modules have the Lua 5.4 `base`, `string`, `table` and `math` libraries. `io`, `os`, `debug`, `coroutine`, `utf8` and `package` are not available.
+Modules can use Lua 5.4's `base`, `string`, `table` and `math` libraries.
 
-These base functions are removed:
+- Unavailable libraries include `io`, `os`, `debug`, `coroutine`, `utf8` and `package`.
+- Removed functions include `load`, `loadfile`, `dofile`, `module` and `collectgarbage`.
+- Use [CONTROL's `require`](module-system.md#require-behavior) to load files. Use `Log()` to write to the log window.
 
-- `load`
-- `loadfile`
-- `dofile`
-- `module`
-- `collectgarbage`
+## Game API timing
 
-`require` is CONTROL's own version; see [Module System](module-system.md#require-behavior). Use `Log()` for output; `print()` does not write to the log window.
-
-## Game API Timing
-
-Most game functions need a running match. Called outside one, for example in `Load()` in the main menu, they log an error and return `nil` or a default value:
-
-> Lua error: Game API function called before the game started. Move this logic to Init(), Update() or End().
-
-Game commands belong in `Update()`. See [Commands outside Update](lifecycle.md#commands-outside-update).
+Wait for `Init()` to read match data. Most game queries in the main menu return `nil` or a default and log an error. [Give orders in `Update()`](lifecycle.md#commands-outside-update).
 
 ## Drawing
 
-Draw functions (`Render*`) and [overlay input](render-api.md#overlay-input) functions (`Input.Button` and `Input.CaptureKey`) work only inside `Render()`. Called from another callback, they raise an error.
+`Render*`, `Input.Button` and `Input.CaptureKey` raise errors outside [`Render()`](render-api.md).
 
 ## Tournament Mode
 
-With **Tournament Mode** on:
-
-- Game commands outside `Update()` are refused.
-- The functions below do nothing and return `nil`, `false` or an empty value. CONTROL logs `Tournament Mode blocked ...` once per function and module load.
+Orders require `Update()`. Each millisecond beyond 20 ms in `Update()` delays the next update by the same amount. Blocked calls log once per function per module load and return `nil`, `false` or an empty value.
 
 | Group | Functions |
 |-------|-----------|
@@ -119,55 +101,48 @@ With **Tournament Mode** on:
 
 ## Multithreading
 
-With **Multithreading** on, each module runs on its own thread and reads a copy of the game state taken just before each of its callbacks. Game commands are queued and carried out on the game's thread.
+Each module runs on a separate thread. CONTROL skips `Render()`. The game runs [queued orders](commands.md#with-multithreading-or-the-agent-bridge) on its own thread.
 
-- `Render()` is not called.
-- These functions do nothing and return `nil`, `false` or an empty value, and CONTROL logs `Multithreading blocked ...` once per function and module load: `DispatchStartGame`, `DispatchRestartGame`, `DispatchResignGame`, `DispatchQuitGame`, `DispatchLoadGame`, `RefreshRandomMapSources`, `SetGamePaused`, `SetReplaySpeed`, `SetGameSpeedMultiplier`, `IPC.WaitForMessage`, `GetScreenSize`, `IsOnScreen`, `IsWorldPosOnScreen`, `WorldToScreen`, `WorldToMinimap`, `GetZoom`, `GetCameraPosition`.
-- `ResourceTracker`, `VillagerOccupation` and `ConstructionPlacement` read the live game. Their `Update()` raises an error.
+| Blocked calls | Functions |
+|---|---|
+| Session | `DispatchStartGame`, `DispatchRestartGame`, `DispatchResignGame`, `DispatchQuitGame`, `DispatchLoadGame`, `RefreshRandomMapSources` |
+| Speed and IPC | `SetGamePaused`, `SetReplaySpeed`, `SetGameSpeedMultiplier`, `IPC.WaitForMessage` |
+| Drawing queries | `GetScreenSize`, `IsOnScreen`, `IsWorldPosOnScreen`, `WorldToScreen`, `WorldToMinimap`, `GetZoom`, `GetCameraPosition` |
+
+Blocked calls return empty or default values and log once per function per load.
+
+The `Update()` methods of `ResourceTracker`, `VillagerOccupation` and `ConstructionPlacement` require live data. They raise an error with Multithreading on.
 
 ### Game-state copy
 
-With **Multithreading** on, and while the [Agent Bridge](agent-bridge.md) is on for any player, modules read a copy of the game state instead of the live game. CONTROL takes the copy just before a callback runs, and every frame while the module has a `Render()` function. These functions then behave differently:
+**Either Multithreading or an active Agent Bridge for any player** makes modules read a copy of the game state. CONTROL refreshes it before callbacks and every frame for modules with `Render()`.
 
-- `GetFact`, `Player:GetFact`, `Object:GetAttribute` and `Object:GetObjectData` return `nil` for values the copy does not hold.
-- `GetObjectTypeData` returns `nil` for every field except `ObjectData.TRAIN_SITE` and `ObjectData.CLASS`.
-- `GetObjectTypeAttribute` and `Object:GetAttribute` return `nil` for every attribute except `RADIUS_X`, `RADIUS_Y` and the [combat values](#combat-values-in-the-copy). `Object:GetAttribute` also returns `HITPOINTS`.
-- `CheckPlacement()`, `CanPlaceObject()` and `MapTile:IsBuildable()` return `nil`.
-- `GetMapTile` returns `nil` for a tile the assigned player has not explored, unless **Modules See
-  Everything** is on.
-- `CalculatePath` and `Object:CalculatePath` search the copied tiles instead of asking the game's
-  pathfinder. The path moves between whole tiles that are explored and that `MapTile:IsWalkable()`
-  reports as walkable, and is empty when the start or the target tile is not one of them.
-- `GetObjectsInArea` compares the object's exact position, not its tile.
-- Garrisoned units are in the copy, at the position of the object they are in. For them
-  `GetGarrisonObject()` returns that object, and only identity, class, type, owner, position and
-  `IsAlive()` hold values; other methods return `0`, `false` or an empty string.
+| What changes | Result |
+|---|---|
+| `GetFact`, `Player:GetFact`, `Object:GetObjectData` | Missing data gives `nil`. |
+| `GetObjectTypeData` | Only `TRAIN_SITE` and `CLASS` are available. |
+| `GetObjectTypeAttribute`, `Object:GetAttribute` | Only `RADIUS_X`, `RADIUS_Y` and [combat values](#combat-values-in-the-copy). Objects also have `HITPOINTS`. |
+| `CheckPlacement`, `CanPlaceObject`, `MapTile:IsBuildable` | Return `nil`. |
+| `GetMapTile` | Unexplored tiles give `nil` unless **Modules See Everything** is on. |
+| `CalculatePath`, `Object:CalculatePath` | Follow explored walkable tiles. Both endpoints must qualify or the path is empty. |
+| `GetObjectsInArea` | Checks exact positions. Results can include foundations and dead objects. |
+| Garrisoned units | Use the host's position. `GetGarrisonObject()` identifies the host. Only identity, class, type, owner, position and `IsAlive()` carry data. Other reads give default values. |
 
 #### Combat values in the copy
 
-The copy holds these `ObjectAttribute` values, with the owner's upgrades: `SHOWN_ATTACK`,
-`SHOWN_MELEE_ARMOR`, `WEAPON_RANGE`, `MINIMUM_WEAPON_RANGE`, `SPEED_OF_ATTACK`, `HIT_CHANCE`,
-`SPEED`, `LINE_OF_SIGHT`, and `WEAPON` and `ARMOR` per class. `WEAPON` and `ARMOR` return `nil` for
-a class the type has no value for.
+These `ObjectAttribute` values include the owner's upgrades.
 
-- `GetObjectTypeAttribute` has them for the types the assigned player has, has queued or can make now.
-- `Object:GetAttribute` has them for the player's own objects of those types, and for other
-  players' objects the player can see.
+| Group | Available values |
+|---|---|
+| Attack and defense | `SHOWN_ATTACK`, `SHOWN_MELEE_ARMOR`, `SPEED_OF_ATTACK`, `HIT_CHANCE` |
+| Range and movement | `WEAPON_RANGE`, `MINIMUM_WEAPON_RANGE`, `LINE_OF_SIGHT`, `SPEED` |
+| By damage class | `WEAPON` and `ARMOR`. Missing classes give `nil`. |
+
+`GetObjectTypeAttribute` covers types you own, have queued or can make. `Object:GetAttribute` covers your objects of those types and other players' visible objects.
 
 ## IPC
 
-| Limit | Value |
-|-------|-------|
-| Pipe name | 1 to 200 characters, no `\` or `/`, must not start with `AoE2Control` |
-| Outbound message (`IPC.Send`) | 1 MiB |
-| Messages waiting for one client | 1024 messages or 8 MiB |
-| Inbound message | 1 MiB |
-| Inbound messages waiting for the module | 1024 per module slot |
-| Clients per pipe | 16 |
-| Client that stops reading | disconnected after 5 seconds |
-| `IPC.WaitForMessage` | waits at most 500 ms |
-
-[IPC API](ipc-api.md#limits) describes what happens when each limit is reached.
+See [pipe limits and overflow behavior](ipc-api.md#limits).
 
 ## Agent Bridge
 
@@ -175,9 +150,9 @@ a class the type has no value for.
 |-------|-------|
 | Request | 1 MiB |
 | Response | 16 MiB |
-| Programs per player | 1 session; it ends 30 seconds after its last request |
+| Programs per player | 1 session. Expires after 30 seconds of inactivity. |
 | Actions per `act` request | 32 |
-| Actions of one player waiting in the queue | 64 |
+| Pending actions per player | 64 |
 | Actors per action | 256 |
 | Positions per placement query | 64 |
 | Chat message | 200 characters |

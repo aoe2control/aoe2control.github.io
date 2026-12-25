@@ -1,43 +1,51 @@
 # IPC API
 
-The IPC API connects a module to other programs on the same PC through a Windows named pipe. The module runs the pipe server; your program connects as a client. Messages are strings, usually JSON.
+Use IPC (inter-process communication) to exchange messages between **your Lua module and another program**. Lua opens a named pipe, a local Windows connection. The other program connects to it.
+
+Want a program to control a player without Lua? Use the [Agent Bridge](agent-bridge.md).
+
+## Try a round trip
+
+1. Save the [Lua example](#lua-example) as `my_module\my_module.main.lua` in [your modules folder](config-location.md).
+2. Assign it to **Player 2** in a two-player skirmish. Let the game clock run.
+3. Run the [Python example](#python-example) with `pywin32` installed. Expect a `pong` reply with the player ID and game time.
 
 ## Functions
 
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `IPC.StartServer` | `(pipeName)` | `boolean` | Opens the pipe `\\.\pipe\<pipeName>` for this module instance. See [Pipe Names](#pipe-names). |
-| `IPC.StopServer` | `()` | `nil` | Stops this module instance's server and drops its unread messages. CONTROL calls it for you when the module unloads. |
-| `IPC.Send` | `(message)` | `boolean` | Sends `message` to every connected client, wrapped in an [envelope](#outgoing-envelope). A string is sent as is; any other Lua value is first converted to JSON as `ToJSON` does. Returns `false` for `nil`. Does not wait for the clients to read it. |
-| `IPC.HasMessages` | `()` | `boolean` | Returns whether messages are waiting for this module instance. |
-| `IPC.GetMessages` | `()` | `string[]` | Returns all waiting messages, oldest first, and removes them. Returns an empty table when there are none. |
-| `IPC.WaitForMessage` | `([timeoutMs])` | `string` or `nil` | Returns the oldest waiting message and removes it. If none is waiting, waits up to `timeoutMs` milliseconds (default and maximum 500) for one. Returns `nil` on timeout, without a server, and while **Multithreading** is enabled. The wait counts toward the callback's 1-second limit. |
-| `IPC.GetStats` | `()` | `table` or `nil` | Returns this module instance's counters (see [Limits](#limits)), or `nil` without a server. |
+| `IPC.StartServer` | `(pipeName)` | `boolean` | Start a server. See [pipe names](#pipe-names). |
+| `IPC.StopServer` | `()` | `nil` | Stop and discard unread messages. Automatic on unload. |
+| `IPC.Send` | `(message)` | `boolean` | Send to all clients without waiting. See [delivery limits](#limits). |
+| `IPC.HasMessages` | `()` | `boolean` | Are messages waiting? |
+| `IPC.GetMessages` | `()` | `string[]` | Take all waiting messages, oldest first. Empty if none. |
+| `IPC.WaitForMessage` | `([timeoutMs])` | `string` or `nil` | Take the oldest message. Returns `nil` on timeout, with no server or with Multithreading on. |
+| `IPC.GetStats` | `()` | `table` or `nil` | Read [counters](#limits). Returns `nil` without a server. |
 
-`IPC.Send`, `IPC.HasMessages` and `IPC.GetMessages` return at once, so you can call them in every `Update()`.
+Use `IPC.HasMessages()` and `IPC.GetMessages()` in `Update()`. The default and maximum wait for `IPC.WaitForMessage()` is 500 ms. Waiting counts toward the [one-second limit](limits.md#callback-time-limit).
 
-### Pipe Names
+### Pipe names
 
-Pass the name without the `\\.\pipe\` prefix, for example `"AoE_ML_Pipe"`; a leading `\\.\pipe\` is removed. `IPC.StartServer` returns `false` when the name is empty, longer than 200 characters, contains `\` or `/`, or starts with `AoE2Control` (in any letter case).
+Pass `"AoE_ML_Pipe"` to Lua. CONTROL strips a leading `\\.\pipe\`. Use 1–200 characters. Avoid `\`, `/` and names starting with `AoE2Control` in any letter case.
 
-- Each module instance has one server. Calling `IPC.StartServer` again with the same name keeps the server and its waiting messages. Calling it with another name stops the old server first.
-- Several module instances can use the same pipe name. They share the pipe and its clients; use [routing](#routing-model) to address one of them. The pipe closes when the last of them stops.
-- `true` means the server was started. If Windows then refuses to create the pipe, CONTROL writes the error to its log and retries every second.
+- One server per module instance. Reusing the name keeps pending messages. Changing it stops the previous server.
+- Instances with the same name share clients until the last instance stops.
+- `true` means the server started. If Windows refuses the pipe, CONTROL logs the error and retries every second.
 
-## Connection Security
+## Connection security
 
-The pipe accepts clients on the same PC only. Only processes running as the same Windows user as the game can open it. Clients open it with the ordinary path `\\.\pipe\<pipeName>`.
+Clients must run on the same PC under the game's Windows account. Open `\\.\pipe\<pipeName>`.
 
-## JSON Helpers
+## JSON helpers
 
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `ParseJSON` | `(str)` | `any` | Parses a JSON string into Lua values: objects and arrays become tables, `null` becomes `nil`. Returns `nil` when the string is not valid JSON. |
-| `ToJSON` | `(value)` | `string` | Converts a Lua value to JSON. A non-empty table with the keys `1` to `n` becomes an array; any other table, including an empty one, becomes an object. Whole numbers become integers. Returns `"{}"` when the value cannot be converted. |
+| `ParseJSON` | `(str)` | `any` | Objects and arrays become tables. JSON `null` and invalid input give `nil`. |
+| `ToJSON` | `(value)` | `string` | Nonempty tables indexed 1 through n become arrays. Other tables become objects. Whole numbers become integers. Conversion failure gives `"{}"`. |
 
-## Routing Model
+## Routing model
 
-A message from a client goes to every module instance that uses the pipe, unless it names a target. These fields name a target:
+By default, all instances sharing the pipe receive each message. To reach one, copy fields from its outgoing `source` into `target`. All supplied fields must match.
 
 | Field | Matches |
 |-------|---------|
@@ -46,21 +54,17 @@ A message from a client goes to every module instance that uses the pipe, unless
 | `moduleName` | The module name (string). |
 | `settingsGroup` | The module instance's settings group (string). |
 
-Read the values for your modules from the `source` of the messages they send. A message reaches only the module instances that match every field it sets.
+| Client sends | Lua receives |
+|---|---|
+| A `payload` field | The string itself or its JSON text |
+| An object without `payload` | JSON with routing fields removed |
+| Plain text | The text without trailing line breaks, sent to all instances |
 
-Put the fields in a root `target` object, or at the root of the message when there is no `target`. When `target` is present, routing fields at the root are not used for routing.
+Routing fields can sit at the root if `target` is absent. A non-object `target` or a field of the wrong type drops the message and increments `receiveDroppedInvalidRouting`.
 
-What Lua receives:
+## Outgoing envelope
 
-- If the root object has a `payload` field, Lua receives only the payload: a string payload as is, any other payload as JSON text.
-- Otherwise Lua receives the root object as JSON text, without `target` and the routing fields.
-- Text that is not JSON is delivered unchanged, minus trailing line breaks, to every module instance on the pipe.
-
-A message whose `target` is not an object, or whose routing field has the wrong type, is dropped and counted in `receiveDroppedInvalidRouting`.
-
-## Outgoing Envelope
-
-`IPC.Send(message)` wraps your message before sending it to the clients:
+`IPC.Send(message)` wraps the content in `payload` and identifies the sending module in `source`. Strings containing valid JSON become JSON values. Other strings stay strings.
 
 ```json
 {
@@ -78,134 +82,37 @@ A message whose `target` is not an object, or whose routing field has the wrong 
 }
 ```
 
-If you send a string that is valid JSON, `payload` holds the parsed JSON value. Any other string stays a JSON string.
-
 ## Messages
 
-- Each `IPC.Send` is one pipe message: the envelope as JSON, followed by `\n`.
-- Each pipe message a client writes is one inbound message. Empty messages are ignored.
-- Clients should open the pipe in message read mode and keep reading while `ReadFile` reports `ERROR_MORE_DATA` (234), as in the [Python example](#python-example). A client that reads in byte mode must split the stream at each `\n`.
+One write equals one message. Empty inbound messages are ignored. Outbound JSON ends in `\n`. In message mode, keep reading on `ERROR_MORE_DATA` (234). In byte mode, split at `\n`.
 
 ## Limits
+
+`IPC.Send` returns `true` when all connected clients have the message queued. It returns `false` for `nil`, no clients or a delivery limit.
 
 | Limit | Value | What happens when it is reached |
 |-------|-------|---------------------------------|
 | Outbound envelope size, including the `\n` | 1 MiB | `IPC.Send` returns `false`. |
-| Messages waiting for one client | 1024 messages or 8 MiB | `IPC.Send` returns `false`; clients with room still get the message. |
+| Messages waiting for one client | 1024 messages or 8 MiB | `IPC.Send` returns `false`. Clients with room still get the message. |
 | Time for a client to read one message | 5 s | The client is disconnected and its unsent messages are dropped. |
 | Inbound message size | 1 MiB | The message is dropped and the client is disconnected. |
 | Inbound messages waiting for Lua | 1024 per module instance | Further messages for that instance are dropped until Lua reads them. |
 | Clients per pipe | 16 | Further clients cannot connect until one disconnects. |
 
-`IPC.Send` returns `true` when the message was queued for every connected client, and `false` when no client is connected.
+`IPC.GetStats()` groups counts by scope.
 
-`IPC.GetStats()` returns these counters: `connectedClients`, `sentMessages`, `sentBytes`, `sendFailedNoClient`, `sendFailedTooLarge`, `sendFailedQueueFull`, `receivedMessages`, `receiveDroppedQueueFull`, `receiveDroppedTooLarge`, `receiveDroppedInvalidRouting` and `slowClientDisconnects`. `connectedClients` and the last three count the whole pipe; the others count only this module instance.
+| Scope | Counters |
+|---|---|
+| Pipe | `connectedClients`, `receiveDroppedTooLarge`, `receiveDroppedInvalidRouting`, `slowClientDisconnects` |
+| Module instance | `sentMessages`, `sentBytes`, `sendFailedNoClient`, `sendFailedTooLarge`, `sendFailedQueueFull`, `receivedMessages`, `receiveDroppedQueueFull` |
 
-## Snapshot Buffers For IPC / ML
-
-`GetMapTilesPtr()` and `GetObjectsPtr()` are game API functions, not part of `IPC`. They pack all map tiles or all objects into a buffer in the game's memory, so an external program can read thousands of entries with one `ReadProcessMemory` call instead of receiving them as JSON.
-
-Each function returns two values: `ptr`, the buffer's address in the game process, and `count`, the number of entries (not bytes). An empty buffer is returned as `0, 0`.
-
-- Each call builds a new buffer.
-- The buffers a module instance requests during one callback stay valid until it requests a buffer in a later callback, or unloads. Copy the data before then.
-- Tiles and objects follow the same fog-of-war rules as the rest of the Lua API. Unexplored tiles are left out, so `count` can be smaller than the map's tile count.
-- `GetObjectsPtr()` includes dead objects. Check the alive flag.
-
-Entries are packed without padding, little-endian.
-
-**Tile** (8 bytes):
-
-| Offset | Type | Field | Meaning |
-|--------|------|-------|---------|
-| 0 | `uint16` | `x` | Tile x. |
-| 2 | `uint16` | `y` | Tile y. |
-| 4 | `uint8` | `terrain` | Terrain id (`Terrain` enum). |
-| 5 | `uint8` | `elevation` | Elevation level. |
-| 6 | `uint8` | `isVisible` | `1` if the tile is visible now, `0` if explored but under fog. |
-| 7 | `uint8` | `flags` | Bit 0: walkable (passable terrain, not blocked by an object). Bit 1: passable terrain for land units. |
-
-**Object** (12 bytes):
-
-| Offset | Type | Field | Meaning |
-|--------|------|-------|---------|
-| 0 | `uint32` | `id` | Object id. |
-| 4 | `uint16` | `unitObjectType` | Object type (`UnitObjectType` enum). |
-| 6 | `uint16` | `x` | Tile x the object stands on. |
-| 8 | `uint16` | `y` | Tile y the object stands on. |
-| 10 | `uint8` | `playerId` | Owner player id, or `255` without an owner. |
-| 11 | `uint8` | `flags` | Bit 0: alive. |
-
-The module sends the pointers through IPC:
-
-```lua
-function Update()
-    local tilesPtr, tileCount = GetMapTilesPtr()
-    local objectsPtr, objectCount = GetObjectsPtr()
-
-    IPC.Send({
-        type = "snapshot_meta",
-        tilesPtr = tilesPtr,
-        tileCount = tileCount,
-        objectsPtr = objectsPtr,
-        objectCount = objectCount
-    })
-end
-```
-
-The client reads the buffers with Python `ctypes`. It needs a handle to the game process opened with `PROCESS_VM_READ` access.
-
-```python
-import ctypes
-from ctypes import wintypes
-
-class Tile(ctypes.Structure):
-    _pack_ = 1
-    _fields_ = [
-        ("x", ctypes.c_uint16),
-        ("y", ctypes.c_uint16),
-        ("terrain", ctypes.c_uint8),
-        ("elevation", ctypes.c_uint8),
-        ("isVisible", ctypes.c_uint8),
-        ("flags", ctypes.c_uint8),
-    ]
-
-class Object(ctypes.Structure):
-    _pack_ = 1
-    _fields_ = [
-        ("id", ctypes.c_uint32),
-        ("unitObjectType", ctypes.c_uint16),
-        ("x", ctypes.c_uint16),
-        ("y", ctypes.c_uint16),
-        ("playerId", ctypes.c_uint8),
-        ("flags", ctypes.c_uint8),
-    ]
-
-kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-kernel32.ReadProcessMemory.argtypes = [
-    wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
-kernel32.ReadProcessMemory.restype = wintypes.BOOL
-
-def read_snapshot(process_handle, ptr, count, struct_type):
-    entries = (struct_type * count)()
-    if count == 0:
-        return entries
-    bytes_read = ctypes.c_size_t()
-    if not kernel32.ReadProcessMemory(process_handle, ptr, entries, ctypes.sizeof(entries), ctypes.byref(bytes_read)):
-        raise ctypes.WinError(ctypes.get_last_error())
-    return entries
-```
-
-## Lua Example
-
-The module answers `ping` messages with `pong`.
+## Lua example
 
 ```lua
 local pipeName = "AoE_ML_Pipe"
 
 function Init()
-    IPC.StartServer(pipeName)
-    Log("IPC online for player " .. tostring(GetAssignedPlayerId()))
+    if not IPC.StartServer(pipeName) then Log("IPC failed to start") end
 end
 
 function Update()
@@ -226,9 +133,9 @@ function Update()
 end
 ```
 
-## Python Example
+## Python example
 
-The client sends `ping` to the module `my_module` that controls player 2, and prints every reply. It needs `pywin32`.
+This client waits for the module, sends one `ping` and prints the reply. If it keeps waiting, check the module name, player number and game clock.
 
 ```python
 import json
@@ -270,8 +177,6 @@ def read_message(handle):
         if result == 0:  # 234 (ERROR_MORE_DATA) means the message continues
             return json.loads(b"".join(parts).decode("utf-8"))
 
-handle = connect()
-
 targeted_ping = {
     "target": {
         "assignedPlayerId": 2,
@@ -283,8 +188,102 @@ targeted_ping = {
 }
 
 # One WriteFile is one message for Lua.
-win32file.WriteFile(handle, json.dumps(targeted_ping).encode("utf-8"))
-while True:
-    envelope = read_message(handle)
-    print(envelope["payload"])
+handle = connect()
+try:
+    win32file.WriteFile(handle, json.dumps(targeted_ping).encode("utf-8"))
+    print(read_message(handle)["payload"])
+finally:
+    win32file.CloseHandle(handle)
+```
+
+## Snapshot buffers for IPC / ML
+
+For large reads, `GetMapTilesPtr()` and `GetObjectsPtr()` return a packed buffer address and an **entry count**. An empty buffer gives `0, 0`.
+
+- Copy data before the module requests another buffer in a later callback or unloads. Each call creates a new buffer.
+- Fog rules still apply. Tile counts can exclude unexplored areas. Object buffers include dead objects. Check the alive flag.
+- Entries are little-endian without padding.
+
+### Tile (8 bytes)
+
+| Offset | Type | Field | Meaning |
+|--------|------|-------|---------|
+| 0 | `uint16` | `x` | Tile x. |
+| 2 | `uint16` | `y` | Tile y. |
+| 4 | `uint8` | `terrain` | Terrain ID (`Terrain` enum). |
+| 5 | `uint8` | `elevation` | Elevation level. |
+| 6 | `uint8` | `isVisible` | `1` if the tile is visible now, `0` if explored but under fog. |
+| 7 | `uint8` | `flags` | Bit 0 means walkable. Bit 1 means land units can cross the terrain regardless of objects. |
+
+### Object (12 bytes)
+
+| Offset | Type | Field | Meaning |
+|--------|------|-------|---------|
+| 0 | `uint32` | `id` | Object ID. |
+| 4 | `uint16` | `unitObjectType` | Object type (`UnitObjectType` enum). |
+| 6 | `uint16` | `x` | Tile x the object stands on. |
+| 8 | `uint16` | `y` | Tile y the object stands on. |
+| 10 | `uint8` | `playerId` | Owner player id, or `255` without an owner. |
+| 11 | `uint8` | `flags` | Bit 0 means alive. |
+
+### Share buffer locations
+
+With the pipe open, replace the Lua example's `Update()` with this one.
+
+```lua
+function Update()
+    local tilesPtr, tileCount = GetMapTilesPtr()
+    local objectsPtr, objectCount = GetObjectsPtr()
+
+    IPC.Send({
+        type = "snapshot_meta",
+        tilesPtr = tilesPtr,
+        tileCount = tileCount,
+        objectsPtr = objectsPtr,
+        objectCount = objectCount
+    })
+end
+```
+
+This Python helper copies the entries with `ReadProcessMemory`. It needs a handle to the game process with `PROCESS_VM_READ` access.
+
+```python
+import ctypes
+from ctypes import wintypes
+
+class Tile(ctypes.Structure):
+    _pack_ = 1
+    _fields_ = [
+        ("x", ctypes.c_uint16),
+        ("y", ctypes.c_uint16),
+        ("terrain", ctypes.c_uint8),
+        ("elevation", ctypes.c_uint8),
+        ("isVisible", ctypes.c_uint8),
+        ("flags", ctypes.c_uint8),
+    ]
+
+class Object(ctypes.Structure):
+    _pack_ = 1
+    _fields_ = [
+        ("id", ctypes.c_uint32),
+        ("unitObjectType", ctypes.c_uint16),
+        ("x", ctypes.c_uint16),
+        ("y", ctypes.c_uint16),
+        ("playerId", ctypes.c_uint8),
+        ("flags", ctypes.c_uint8),
+    ]
+
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+kernel32.ReadProcessMemory.argtypes = [
+    wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+kernel32.ReadProcessMemory.restype = wintypes.BOOL
+
+def read_snapshot(process_handle, ptr, count, struct_type):
+    entries = (struct_type * count)()
+    if count == 0:
+        return entries
+    bytes_read = ctypes.c_size_t()
+    if not kernel32.ReadProcessMemory(process_handle, ptr, entries, ctypes.sizeof(entries), ctypes.byref(bytes_read)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return entries
 ```

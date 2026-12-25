@@ -1,150 +1,68 @@
 ---
-description: Build a working AoE2Control Lua module example with settings, rendering, player access, and modular require() usage.
+description: "Highlight your villagers in AoE2Control with a Lua module and an in-game on/off switch."
 ---
 
-# Quick Example
+# Quick example
 
-This module adds three settings, posts a chat message when a match starts, raises the game speed while a key is held, and highlights the player's villagers.
+Highlight your villagers in green. Turn the highlight on or off from the CONTROL menu.
 
-## Module Structure
+<a id="folder-convention"></a>
 
-```text
-modules/
-└── my_first_module/
-    ├── my_first_module.main.lua
-    └── utils/
-        └── logger.lua
-```
+## Module structure
 
-## Full Example
+Use **MODULES → Open Folder**. Create `villagers\villagers.main.lua` there. This example needs only one file.
+
+## Full example
 
 ```lua
-local logger = require("utils.logger")
-local announced = false
-local fastSpeedOn = false
-
-function Load(playerId)
-    Settings.AddBool("Highlight Villagers", true)
-    Settings.AddColor("Villager Color", Color(0, 255, 0, 90))
-    Settings.AddKeybind("Fast Speed Key", Key.Add)
-    Settings.AddTooltip("Fast Speed Key", "Hold to set the game speed multiplier to 3.")
-
-    logger.info("Loaded for player " .. tostring(playerId))
-end
-
-function Init()
-    announced = false
-    fastSpeedOn = false
-    logger.info("Match ready for player " .. tostring(GetAssignedPlayerId()))
-end
-
-function Update()
-    if not announced then
-        SendChatMessage("Module active for player " .. tostring(GetAssignedPlayerId()))
-        announced = true
-    end
-
-    local fastKey = Settings.GetKeybind("Fast Speed Key", Key.Add)
-    local keyDown = IsKeyPressed(fastKey)
-    if keyDown ~= fastSpeedOn then
-        -- 0 gives the speed back to the game.
-        SetGameSpeedMultiplier(keyDown and 3.0 or 0)
-        fastSpeedOn = keyDown
-    end
+function Load()
+    Settings.AddBool("Highlight", true)
+    Settings.AddColor("Color", Color(0, 255, 0, 90))
 end
 
 function Render()
-    if not Settings.GetBool("Highlight Villagers", true) then
-        return
-    end
-
-    local color = Settings.GetColor("Villager Color", Color(0, 255, 0, 90))
+    if not Settings.GetBool("Highlight", true) then return end
     local player = GetAssignedPlayer()
-    if not player then
-        return
-    end
+    if not player then return end
 
-    for _, villager in ipairs(player:GetObjectsByClass(UnitClass.VILLAGER)) do
-        if villager:IsAlive() then
-            RenderObjectBoundsFilled(villager, color)
+    local color = Settings.GetColor("Color", Color(0, 255, 0, 90))
+    for _, unit in ipairs(player:GetObjectsByClass(UnitClass.VILLAGER)) do
+        if unit:IsAlive() then
+            RenderObjectBoundsFilled(unit, color)
         end
     end
 end
-
-function End(hasWon)
-    if fastSpeedOn then
-        SetGameSpeedMultiplier(0)
-        fastSpeedOn = false
-    end
-    logger.info(hasWon and "Assigned player won." or "Assigned player lost or the match was stopped.")
-end
 ```
 
-## Logger Submodule
+1. Choose `villagers` under **MODULES → Player 1 → Module**. Enable both MODULES and Player 1.
+2. Start a single-player match and look at your villagers.
+3. Open **VILLAGERS [P1]**. Toggle **Highlight** or pick a new **Color**. The overlay changes immediately.
 
-`utils/logger.lua`:
+## What this example covers
 
-```lua
-local logger = {}
-
-function logger.info(message)
-    Log("[my_first_module] " .. message)
-end
-
-return logger
-```
-
-## What This Example Covers
-
-| API | What it does here |
-|-----|-------------------|
-| `require("utils.logger")` | Loads `utils/logger.lua` from the module's folder. |
-| `Load(playerId)` | Receives the id of the player this module is assigned to. |
-| `Settings.Add*` | Adds the module's settings to the CONTROL menu. Call these in `Load`. |
-| `Settings.Get*` | Reads a setting. The second argument is returned if the setting does not exist. |
-| `GetAssignedPlayerId()` | Returns the assigned player's id. Works in every callback, including `Load`. |
-| `GetAssignedPlayer()` | Returns the assigned player's `Player` object during a match. |
-| `SendChatMessage()` | Posts a chat message. |
-| `IsKeyPressed()` | Returns `true` while the key is held. |
-| `SetGameSpeedMultiplier()` | Sets the game speed multiplier. `0` restores the game's own speed. |
-| `RenderObjectBoundsFilled()` | Fills each villager's outline with the chosen color. |
-
-`Update()` runs once per **Update Interval** (MODULES submenu, default 1 second of game time), so the speed key is checked at that rate.
-
-`SetGameSpeedMultiplier()` changes the **Game Speed Multiplier** setting in the MISC submenu. That setting applies to the whole game, not only to this module.
+- `Load()` adds the [menu controls](settings-api.md).
+- `Render()` reads those settings and draws each frame.
+- `GetAssignedPlayer()` limits the search to the player you chose. [Commands](commands.md) such as training a villager go in `Update()`.
 
 ### Tournament Mode and Multithreading
 
-Both are off by default (MODULES submenu). With either one on, part of this example does nothing:
+Leave both off for this example. **Tournament Mode** disables drawing. **Multithreading** skips `Render()`.
 
-| Setting | Effect on this example |
-|---------|------------------------|
-| **Multithreading** | `SetGameSpeedMultiplier()` is refused and returns `false`. `Render()` does not run, so no villagers are highlighted. |
-| **Tournament Mode** | `SetGameSpeedMultiplier()`, `SendChatMessage()` and `Log()` are refused. `Render()` runs, but `RenderObjectBoundsFilled()` and other draw functions draw nothing. |
+## Map API add-on
 
-A refused function writes one error per module load to the log window.
-
-## Map API Add-On
-
-Replace `Render()` with this version to show the map tile under the selected object:
+To label a selected unit's tile, replace the contents of the file with this code. Reload the module and select a unit. Check visibility before reading details of [objects in fog](types.md#fog-of-war-and-stale-objects).
 
 ```lua
 function Render()
     local player = GetAssignedPlayer()
-    if not player then
-        return
-    end
+    if not player then return end
 
     local selected = player:GetSelectedObject()
-    if not selected or not selected:IsVisible() then
-        return
-    end
+    if not selected or not selected:IsVisible() then return end
 
     local position = selected:GetPosition()
     local tile = GetMapTile(Vector2(position.x, position.y))
-    if not tile then
-        return
-    end
+    if not tile then return end
 
     local tilePos = tile:GetPosition()
     local text = "Tile " .. tostring(tilePos.x) .. "," .. tostring(tilePos.y)
@@ -154,8 +72,6 @@ function Render()
 end
 ```
 
-Most methods of an object hidden by the fog of war raise an error. Check `IsVisible()` first, as this example does.
+<a id="logger-submodule"></a>
 
-## Folder Convention
-
-Name the entry file `modules/{moduleName}/{moduleName}.main.lua`, or `.main.module` for a packaged module. CONTROL finds entry files up to three folders below `modules/`. See [Module System](module-system.md).
+[Example with a separate logger file](module-system.md#example-module) · [More overlay examples](render-api-examples.md)

@@ -1,94 +1,48 @@
 ---
-description: "Install AoE2Control for Age of Empires II: Definitive Edition, create your first Lua module, and attach it to a player slot."
+description: "Install AoE2Control, assign a Lua module to a player and check that it runs."
 ---
 
-# Getting Started
+# Getting started
 
-This guide installs CONTROL, creates a Lua module and assigns it to a player.
+You need 64-bit Windows and Age of Empires II: Definitive Edition. Start with a single-player match.
 
 ## Installation
 
-Download the latest release from the [GitHub Releases page](https://github.com/aoe2control/AoE2Control/releases) and extract `AoE2Control.exe`.
+1. [Download CONTROL](https://github.com/aoe2control/AoE2Control/releases) and extract `AoE2Control.exe`. The ZIP password is `control`.
+2. Start AoE2: DE. Leave the game window open and visible.
+3. Run `AoE2Control.exe`. When it shows **Ready to Start**, click **START**.
+4. Wait for **Ready**. The CONTROL menu opens in the game.
 
-<small>(extraction password: <code>control</code>)</small>
+**Shift** shows or hides the menu. **Delete** unloads CONTROL. Change either key under **KEYBINDS**.
 
-1. Start Age of Empires II: Definitive Edition. Keep the game window open and not minimized.
-2. Run `AoE2Control.exe`. The launcher shows **Ready to Start**.
-3. Click **START**. When CONTROL runs in the game, the launcher shows **Ready**.
+If **Ready** includes a warning, [check the launcher message](headless-mode.md#output) before continuing.
 
-The launcher shows **Ready - Partially outdated** or **Ready - Requires update** when CONTROL runs but some of its functions do not work on this game version. Check for a newer CONTROL release. [Headless Mode](headless-mode.md#output) lists every status.
+## First run
 
-When CONTROL starts, the CONTROL menu opens in the game.
+Choose **MODULES → Open Folder**. This opens `%appdata%\CONTROL\AoE2Control\modules\`.
 
-| Key | Action |
-|-----|--------|
-| **Shift** | Show or hide the CONTROL menu. |
-| **Delete** | Unload CONTROL from the game. |
+Already have a module? Copy its folder here and [assign it to a player](#attach-the-module).
 
-Change these keys in the KEYBINDS submenu.
+## First module
 
-## First Run
-
-CONTROL creates its config folder when it starts:
-
-```text
-%appdata%\CONTROL\AoE2Control\
-```
-
-It holds `settings.ini`, `menu.ini`, the `modules\` folder for your modules and the `diagnostics\` folder. See [Config Location](config-location.md).
-
-## First Module
-
-Create this file in the config folder:
-
-```text
-modules\my_first_module\my_first_module.main.lua
-```
-
-Starter file:
+Create a folder named `hello`. Save this code inside it as `hello.main.lua`.
 
 ```lua
-function Load(playerId)
-    Settings.AddBool("Say Hello", true)
-    Log("Loaded for player " .. tostring(playerId))
-end
-
 function Init()
-    if Settings.GetBool("Say Hello", true) then
-        Log("Match ready for player " .. tostring(GetAssignedPlayerId()))
-    end
-end
-
-function Update()
-end
-
-function Render()
-end
-
-function End(hasWon)
-end
-
-function Unload()
+    Log("Ready for player " .. GetAssignedPlayerId())
 end
 ```
 
-Every callback is optional. [Lifecycle](lifecycle.md) explains when each one runs.
+## Attach the module
 
-`Log()` writes to the CONTROL log window. Open it with **Show Log** in the DEBUG submenu.
+1. Open **DEBUG → Show Log**. Leave **Tournament Mode** off so `Log()` works.
+2. Under **MODULES → Player 1 → Module**, choose `hello` or your own module. Keep **Enabled** on for both MODULES and Player 1.
+3. Start a single-player match. For `hello`, look for **Ready for player 1** in the log once the game clock starts.
 
-## Attach The Module
+**Missing from the list?** Check that the file is `modules\hello\hello.main.lua` and Windows hasn't added `.txt`. Reopen the **Module** list to refresh it.
 
-1. Press **Shift** if the CONTROL menu is hidden.
-2. Open the **MODULES** submenu.
-3. Expand the player the module should control, for example **Player 1**.
-4. Choose `my_first_module` in the **Module** dropdown.
-5. Leave **Enabled** on.
-6. Start or load a single-player match, or a multiplayer match with cheats enabled.
+**Edited the file?** Select the module again to reload it.
 
-## Next Steps
+## Next steps
 
-- [Quick Example](quick-example.md)
-- [Headless Mode](headless-mode.md)
-- [Lifecycle](lifecycle.md)
-- [Module System](module-system.md)
-- [Interface Options](interface-options.md)
+[Highlight villagers](quick-example.md) or [learn when each callback runs](lifecycle.md).

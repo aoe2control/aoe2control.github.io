@@ -1,19 +1,12 @@
-# AI Agent Reference
+# AI coding assistants
 
-Two Markdown files describe CONTROL's Lua API for coding agents. Give them to the agent that writes your modules.
-
-| File | Contents |
-|------|----------|
-| `CONTROL_LUA_ENGINE_REFERENCE.md` | Every Lua function, method, type and enum on one page, with the lifecycle, limits and modes. |
-| `CONTROL_LUA_AGENT_INSTRUCTIONS.md` | Short rules the agent must follow when it writes a module. |
+Give your coding assistant both files. The **reference** lists Lua functions, types and enums. The **instructions** explain how to use them in a CONTROL module.
 
 !!! tip "Engine reference"
-    Download the file or copy its text to paste into your coding agent:
-
-    <a href="../assets/CONTROL_LUA_ENGINE_REFERENCE.md.raw" class="md-button md-button--primary" download="CONTROL_LUA_ENGINE_REFERENCE.md">Download CONTROL_LUA_ENGINE_REFERENCE.md</a>
+    <a href="../assets/CONTROL_LUA_ENGINE_REFERENCE.md.raw" class="md-button md-button--primary" download="CONTROL_LUA_ENGINE_REFERENCE.md">Download reference</a>
 
     <button class="md-button md-button--primary" id="copy-reference-btn" onclick="window.copyAgentReference()">
-        <span class="copy-btn-text">Copy full reference to clipboard</span>
+        <span class="copy-btn-text">Copy reference</span>
     </button>
 
     <script>
@@ -27,7 +20,7 @@ Two Markdown files describe CONTROL's Lua API for coding agents. Give them to th
           if (!r.ok) throw new Error('Fetch failed');
           const text = await r.text();
           await navigator.clipboard.writeText(text);
-          if (textEl) { textEl.textContent = 'Copied!'; setTimeout(function() { textEl.textContent = 'Copy full reference to clipboard'; }, 2000); }
+          if (textEl) { textEl.textContent = 'Copied!'; setTimeout(function() { textEl.textContent = 'Copy reference'; }, 2000); }
         } catch (e) {
           if (textEl) textEl.textContent = 'Copy failed — use download instead';
         }
@@ -36,12 +29,10 @@ Two Markdown files describe CONTROL's Lua API for coding agents. Give them to th
     </script>
 
 !!! tip "Agent instructions"
-    Download the file or copy its text to paste into your coding agent:
-
-    <a href="../assets/CONTROL_LUA_AGENT_INSTRUCTIONS.md.raw" class="md-button md-button--primary" download="CONTROL_LUA_AGENT_INSTRUCTIONS.md">Download CONTROL_LUA_AGENT_INSTRUCTIONS.md</a>
+    <a href="../assets/CONTROL_LUA_AGENT_INSTRUCTIONS.md.raw" class="md-button md-button--primary" download="CONTROL_LUA_AGENT_INSTRUCTIONS.md">Download instructions</a>
 
     <button class="md-button md-button--primary" id="copy-instructions-btn" onclick="window.copyAgentInstructions()">
-        <span class="copy-btn-text">Copy agent instructions to clipboard</span>
+        <span class="copy-btn-text">Copy instructions</span>
     </button>
 
     <script>
@@ -55,7 +46,7 @@ Two Markdown files describe CONTROL's Lua API for coding agents. Give them to th
           if (!r.ok) throw new Error('Fetch failed');
           const text = await r.text();
           await navigator.clipboard.writeText(text);
-          if (textEl) { textEl.textContent = 'Copied!'; setTimeout(function() { textEl.textContent = 'Copy agent instructions to clipboard'; }, 2000); }
+          if (textEl) { textEl.textContent = 'Copied!'; setTimeout(function() { textEl.textContent = 'Copy instructions'; }, 2000); }
         } catch (e) {
           if (textEl) textEl.textContent = 'Copy failed — use download instead';
         }
@@ -63,10 +54,9 @@ Two Markdown files describe CONTROL's Lua API for coding agents. Give them to th
     })();
     </script>
 
-## How To Use Them
+## How to use them
 
-1. Put both files in the root folder of your Lua project.
-2. Point the agent's instruction setting (for example a project instructions file or a custom-instructions field) at `CONTROL_LUA_AGENT_INSTRUCTIONS.md`.
-3. Keep `CONTROL_LUA_ENGINE_REFERENCE.md` next to it. The instructions tell the agent to look up every function and enum there.
+1. Save both files in your Lua project's root folder.
+2. In your assistant's project instructions, tell it to follow `CONTROL_LUA_AGENT_INSTRUCTIONS.md` and look up names in `CONTROL_LUA_ENGINE_REFERENCE.md`.
 
-Download the files again after a CONTROL update. The pages of this site describe each function in more detail: [Game API](commands.md), [Facts](facts.md), [Types](types.md), [Enums](enums.md) and [Limits](limits.md).
+For a chat assistant, paste both files before describing your module. Refresh both after each CONTROL update.

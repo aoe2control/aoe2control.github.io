@@ -1,20 +1,17 @@
 # Enums
 
-CONTROL defines each enum as a global Lua table that maps names to numbers. Write `EnumName.VALUE`, for example `UnitClass.VILLAGER`. Functions that return an enum value return the number, so compare it with `==`:
+An **enum** gives names to numbers. Use `UnitClass.VILLAGER` to match all villagers or `UnitObjectType.VILLAGER_MALE` for one type. Compare values with `==`.
 
 ```lua
 function Update()
-    local player = GetPlayerById(GetAssignedPlayerId())
+    local player = GetAssignedPlayer()
     if player and player:GetPlayerType() == PlayerType.HUMAN then
         Log("The assigned player is human.")
     end
 end
 ```
 
-Most enums are listed in full on this page. `ResourceType`, `UnitObjectType` and `Technology` are too long to list here:
-
-- The [aoe2-control-lua](https://marketplace.visualstudio.com/items?itemName=BigJohn.aoe2-control-lua) VS Code extension defines them in its `definitions/control-api.d.lua` file. Its `ResourceType` list is complete; its `UnitObjectType` and `Technology` lists hold only common values.
-- A module can list every name of an enum at run time:
+For a complete list, run this code with the enum you need. The [VS Code extension](community.md#vs-code-extension) includes all `ResourceType` values and common `UnitObjectType` and `Technology` names.
 
 ```lua
 function Load()
@@ -24,9 +21,9 @@ function Load()
 end
 ```
 
-## Game Enums
+## Game enums
 
-The enums used by `GameOptions` (`OptionsAIDifficulty`, `OptionsCivilizationSet`, `OptionsGameMode`, `OptionsMapSize`, `OptionsAge`, `OptionsRevealMap`, `OptionsVictory`, `OptionsResources`, `OptionsLocation` and `OptionsCivilization`) are listed on the [GameOptions](game-options.md#option-enums) page.
+For match setup, use the [`Options*` enums](game-options.md#option-enums). Values such as `Age` and `OptionsAge` differ.
 
 ### PlayerType
 
@@ -76,9 +73,9 @@ Used by `SetReplaySpeed()`.
 
 ### ResourceType
 
-The game's resource ids, `0` to `483`. The cost tables returned by `GetTechCost()`, `GetObjectCost()`, `Player:GetTechCost()` and `Player:GetObjectCost()` use these ids.
+Resource IDs run from 0 to 483. Unit and technology costs use these IDs.
 
-The first five ids have two names each:
+Each of the first five IDs has two names.
 
 | Name | Same value | Value |
 |------|------------|-------|
@@ -88,7 +85,7 @@ The first five ids have two names each:
 | `GOLD` | `AMOUNT_GOLD` | `3` |
 | `POPULATION` | `AMOUNT_POPULATION_CAP` | `4` |
 
-The other names start with `AMOUNT_`, for example `ResourceType.AMOUNT_RELICS` (`7`). The VS Code extension lists them all. The [community Parameter Details (ResourceType)](https://airef.github.io/parameters/parameters-details.html#ResourceType) page describes what each id means.
+Other names start with `AMOUNT_`, e.g. `ResourceType.AMOUNT_RELICS` (7). [Resource descriptions](https://airef.github.io/parameters/parameters-details.html#ResourceType).
 
 ### PlayerAttribute
 
@@ -272,7 +269,7 @@ Used by `GetProjectilesByType()`.
 
 ### Terrain
 
-`MapTile:GetTerrain()` returns the game's terrain id. It returns `Terrain.UNKNOWN` (`-1`) for a tile the assigned player has not explored, unless the **Modules See Everything** setting is on. Terrain ids that have no name below can still be returned.
+`MapTile:GetTerrain()` can return unnamed IDs. Unexplored tiles give `Terrain.UNKNOWN` (`-1`) unless **Modules See Everything** is on.
 
 ??? info "All Terrain values"
 
@@ -411,7 +408,7 @@ Returned by `MapTile:GetTileVisibility()`. With the **Modules See Everything** s
 
 ### PlacementResult
 
-The first value returned by `CheckPlacement()`. For `BLOCKED`, `CheckPlacement()` also returns the id of the blocking object.
+[`CheckPlacement()`](facts.md#placement-and-paths-in-the-fog) returns one of these values or `nil`. With `BLOCKED`, the second value is the obstacle's ID **only if your player knows it**.
 
 | Name | Value | Meaning |
 |------|-------|---------|
@@ -428,7 +425,7 @@ The first value returned by `CheckPlacement()`. For `BLOCKED`, `CheckPlacement()
 
 Used by `Object:GetAttribute()` and `GetObjectTypeAttribute()`.
 
-Common values:
+**Common values**
 
 | Name | Value |
 |------|-------|
@@ -494,7 +491,7 @@ Common values:
 
 ### UnitClass
 
-Object class ids, used by `GetObjectsByClass()`, `GetObjectsByClasses()`, `Player:GetObjectsByClass()` and `Player:CountObjectsByClass()`. The [community Parameter Details (ClassId)](https://airef.github.io/parameters/parameters-details.html#ClassId) page describes the classes.
+Group units by class with `GetObjectsByClass()`. The [community Parameter Details (ClassId)](https://airef.github.io/parameters/parameters-details.html#ClassId) page describes the classes.
 
 ```lua
 local villagers = GetObjectsByClass(UnitClass.VILLAGER)
@@ -573,7 +570,14 @@ local villagers = GetObjectsByClass(UnitClass.VILLAGER)
 
 ### UnitObjectType
 
-Object type ids for units and buildings, for example `UnitObjectType.VILLAGER_MALE` (`83`). The [community Objects Table](https://airef.github.io/tables/objects.html) lists the ids. A few ids have two names: `ELEPHANT_ARCHER` and `CASTLE_ELEPHANT_ARCHER`, `ELITE_ELEPHANT_ARCHER` and `CASTLE_ELITE_ELEPHANT_ARCHER`, `GATE_VERTICAL_ENDPIECES` and `GATE_VERTICAL_FOUNDATION`, `MONKEY` and `WILD_HORSE_E`.
+Use a [unit or building ID](https://airef.github.io/tables/objects.html) such as `UnitObjectType.VILLAGER_MALE` (83). These names share IDs.
+
+| Name | Same ID as |
+|---|---|
+| `ELEPHANT_ARCHER` | `CASTLE_ELEPHANT_ARCHER` |
+| `ELITE_ELEPHANT_ARCHER` | `CASTLE_ELITE_ELEPHANT_ARCHER` |
+| `GATE_VERTICAL_ENDPIECES` | `GATE_VERTICAL_FOUNDATION` |
+| `MONKEY` | `WILD_HORSE_E` |
 
 ```lua
 function Update()
@@ -583,7 +587,7 @@ end
 
 ### Technology
 
-Technology ids, for example `Technology.LOOM`. The [community Technologies Table](https://airef.github.io/tables/techs.html) lists the ids.
+Technology IDs, for example `Technology.LOOM`. The [community Technologies Table](https://airef.github.io/tables/techs.html) lists the IDs.
 
 ### UnitCombatStance
 
@@ -609,7 +613,7 @@ Used by `SetFormation()`.
 
 ### Fact
 
-Fact ids for `GetFact(fact)`, `GetFact(fact, parameter)` and `Player:GetFact()`.
+Fact IDs for `GetFact(fact)`, `GetFact(fact, parameter)` and `Player:GetFact()`.
 
 ```lua
 function Update()
@@ -682,7 +686,7 @@ end
 
 ### ObjectData
 
-Used by `Object:GetObjectData()` and `GetObjectTypeData()`. The names are the AI script's `object-data-` names without that prefix: `ObjectData.POINT_X`, not `ObjectData.OBJECT_DATA_POINT_X`. The [community Parameter Details (ObjectData)](https://airef.github.io/parameters/parameters-details.html#ObjectData) page describes the fields.
+Used by `Object:GetObjectData()` and `GetObjectTypeData()`. Drop the AI script prefix `object-data-`. Use `ObjectData.POINT_X`. The [community Parameter Details (ObjectData)](https://airef.github.io/parameters/parameters-details.html#ObjectData) page describes the fields.
 
 ??? info "All ObjectData values"
 
@@ -781,7 +785,7 @@ Used by `Object:GetObjectData()` and `GetObjectTypeData()`. The names are the AI
     | `CHARGE_ATTACK_EVENT_TYPE` | `89` |
     | `ATTACK_DELAY` | `90` |
 
-## Strategic Enums
+## Strategic enums
 
 These enums are used by the strategic components on the [Types](types.md) page.
 
@@ -833,7 +837,7 @@ Used by `ConstructionPlacement:QueueBuildingRequest()` and `QueueBuildingRequest
 | `HIGH` | `2` |
 | `CRITICAL` | `3` |
 
-## Engine Enum
+## Engine enum
 
 ### Key
 

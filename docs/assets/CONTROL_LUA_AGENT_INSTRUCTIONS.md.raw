@@ -1,37 +1,40 @@
-# CONTROL Lua — Agent Instructions
+# CONTROL Lua instructions for coding assistants
 
-Rules for coding agents that write CONTROL (AoE2Control) Lua modules. Look up every function, signature and enum in `CONTROL_LUA_ENGINE_REFERENCE.md`. If that file lacks a detail, check the [AoE2Control Documentation](https://aoe2control.github.io/).
+Write AoE2Control Lua modules. Look up every function, signature and enum in `CONTROL_LUA_ENGINE_REFERENCE.md`. For missing details, check the [documentation](https://aoe2control.github.io/). Never guess names or hard-code IDs for units, technologies, facts or ages.
 
-## API
+## Files and syntax
 
-1. Use only functions, methods, tables and enums from the reference. CONTROL is not the AoE2 `.per` AI language. There is no `GetLocalPlayer()`; use `GetAssignedPlayer()` and `GetAssignedPlayerId()`.
-2. Never guess enum names or numbers, and never hard-code ids for units, technologies, facts or ages. `Age` (in-match) and `OptionsAge` (match setup) have different values.
-3. Call methods on objects with `:` (`player:GetTownCenters()`) and table functions with `.` (`Settings.AddBool(...)`, `IPC.Send(...)`).
-4. Create strategic components with `ResourceTracker.new()`, `VillagerOccupation.new(tracker)`, `ConstructionPlacement.new(occupation)` in `Init()`. `ResourceTracker()` does not work.
-5. `Color(r, g, b, a)` with integers takes `0` to `255`; with any float argument it takes `0` to `1`. `Color(1, 1, 1)` is almost black.
+- Save `modules\name\name.main.lua`. Start `name` with a letter or underscore. Use only letters, digits and underscores. `require("folder.file")` starts in the entry folder and accepts up to four parts. No `..`.
+- Use `player:GetTownCenters()` for methods and `Settings.AddBool(...)` for table functions.
+- Get the player with `GetAssignedPlayer()` or `GetAssignedPlayerId()`. There is no `GetLocalPlayer()`. Use `Age` in matches and `OptionsAge` for setup.
+- Use `Log()` for diagnostics and `IPC` for external programs. The sandbox omits `io`, `os`, `debug`, `coroutine`, `utf8`, `package`, `load`, `loadfile`, `dofile`, `module` and `collectgarbage`.
 
 ## Callbacks
 
-6. Define callbacks as globals: `function Update()`, not `local function Update()`. CONTROL calls `Load(playerId)`, `Init()`, `Update()`, `Render()`, `End(hasWon)` and `Unload()`; all are optional.
-7. Call `Settings.Add*` in `Load()`. Do not read game state in `Load()`; it can run in the main menu.
-8. Give game commands (`TrainUnit`, `UnitsMove`, `ResearchTechnology` and the rest) only in `Update()`. With **Sequential Actions** on (the default), only the first command per `Update()` runs.
-9. Call `Render*`, `Input.Button` and `Input.CaptureKey` only inside `Render()`. Register buttons and captured keys every frame while needed. Tournament Mode disables them. Keep expensive work out of `Render()`.
-10. A callback, including the file's top-level code, is stopped with an error after 1 second. Never write loops that wait for game state; `IPC.WaitForMessage` waits at most 500 ms.
-11. After an error in `Update()` or `Render()`, CONTROL stops calling it until the next match or a reload. Guard code paths that can fail, and spread long work over several updates.
+Define only the callbacks you need. They must be global functions.
 
-## Nil checks and stale objects
+| Callback | Use |
+|---|---|
+| `Load(playerId)` | Register `Settings.Add*`. Game state may be unavailable. |
+| `Init()` | Initialize match state. Construct `ResourceTracker.new()`, `VillagerOccupation.new(tracker)` and `ConstructionPlacement.new(occupation)` here. |
+| `Update()` | Issue orders here only. Default **Sequential Actions** allows one per update. |
+| `Render()` | Draw with `Render*`. Register `Input.Button` and `Input.CaptureKey` every frame before the press. Direct key reads like camera scrolling can still work. |
+| `End(hasWon)` | Read the result when a match ends. |
+| `Unload()` | Clean up the module. |
 
-12. Check for `nil` before use: `GetAssignedPlayer()`, `GetPlayerById()`, `GetObjectById()`, `GetMapTile()`, `GetCurrentGameOptions()`, `Object:GetTargetObject()`, `Object:GetCurrentMapTile()`, `Player:GetSelectedObject()`, `Player:GetGoal()`, `GameOptions:GetPlayerAI()`, `GetFact()` and `ParseJSON()` can return `nil`.
-13. Keep object ids or positions across callbacks, not `Object` values. A kept object that went into the fog or no longer exists raises an error on most methods. Check `IsVisible()` or fetch it again.
-14. Object lists do not include unfinished buildings; use `Player:GetFoundations()`. `Object:GetName()` is the current graphic's name and changes with the activity; use `GetTypeName()` or `GetUnitObjectType()` to identify a type.
+- `Color` takes integer channels from 0 to 255. Any float changes all channels to the 0–1 scale.
+- Stay below 1 second per callback, including file initialization. Spread work over updates. Never loop waiting for game state. `IPC.WaitForMessage` waits at most 500 ms.
+- An uncaught error disables that `Update()` or `Render()` until reload or the next match.
+
+## Reads that can fail
+
+- Guard against `nil` for player, object, tile, game option, selection, target, goal, player AI and fact lookups, and for `ParseJSON()`.
+- Keep IDs or positions across callbacks. Look up objects again and check `IsVisible()` before reading health, orders or paths. Explored resources and animals in fog allow only `IsVisible`, `IsExplored`, `GetId`, `GetPosition`, `GetClass` and `GetUnitObjectType`.
+- Identify types with `GetUnitObjectType()` or `GetTypeName()`. `GetName()` changes with the graphic. Use `Player:GetFoundations()` for unfinished buildings.
 
 ## Modes
 
-15. **Multithreading** or the **Agent Bridge** on: modules read a copy of the game state. `Render()` is not called with Multithreading. `GetFact`, `Object:GetAttribute`, `Object:GetObjectData`, `GetObjectTypeData`, `GetObjectTypeAttribute`, `CheckPlacement`, `CanPlaceObject` and `MapTile:IsBuildable` can return `nil`. Commands are queued, so `true` means queued, not done. Strategic components raise an error.
-16. **Tournament Mode**: commands outside `Update()` are refused, draw calls draw nothing, and `Log`, `SendChatMessage`, `SetCameraPosition`, the `Dispatch*` and random-map functions, replay and speed functions, render queries and most `GameOptions` methods do nothing. Do not rely on `Log()` output there.
-17. Modules run in multiplayer only when the match has cheats enabled.
-
-## Sandbox and files
-
-18. `io`, `os`, `debug`, `coroutine`, `utf8` and `package` do not exist. `load`, `loadfile`, `dofile`, `module` and `collectgarbage` are removed. Use `Log()`, not `print()`. Talk to other programs through `IPC`.
-19. Name the entry file `{moduleName}.main.lua` (letters, digits, underscores) inside its own folder under `modules\`. Keep it short and load other files with `require("folder.file")`: up to four dot-separated parts, relative to the entry file's folder, no `..`.
+- **Multithreading or an active Agent Bridge** makes every module read a copy. Orders returning `true` are queued. Verify results later. Area searches can include dead objects and foundations. Multithreading skips `Render()` and blocks strategic helpers from updating.
+- In the copy, `GetFact`, `Player:GetFact`, `Object:GetAttribute`, `Object:GetObjectData`, `GetObjectTypeData` and `GetObjectTypeAttribute` can give `nil`. `CheckPlacement`, `CanPlaceObject` and `MapTile:IsBuildable` always give `nil`.
+- **Tournament Mode** blocks orders outside `Update()`, drawing, overlay input, render queries, `Log`, `SendChatMessage`, `SetCameraPosition`, `Dispatch*`, random map controls, replay and speed functions and most `GameOptions` methods.
+- Multiplayer requires cheats for modules and always blocks the Agent Bridge.
