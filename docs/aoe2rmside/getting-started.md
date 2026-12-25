@@ -270,12 +270,9 @@ whenever you want a fresh start.
 
 Press the **Run** button (the play icon on the editor tab bar) or **F5**.
 
-The map appears in the preview. Output shows the run as a group headed by the
-script name, with its **Seed**, **Map size**, **Players**, **Duration** and
-**Result** (for example `Generated`) in a small table below. Only the newest
-run is open; older runs fold into one line, for example
-`Untitled-1.rms · seed 1234 · 168×168 · 2 players · 0.4 s · Generated`.
-Click the header of a run to open or close it.
+The map appears in the preview. In **Output**, the latest run shows the
+script name, seed, map size, player count, duration and result. Older runs
+collapse to one line. Click a run's header to expand or collapse it.
 
 If your script uses commands that none of the maps recorded from the game
 used, the result is a note such as `3 commands not compared against the game`

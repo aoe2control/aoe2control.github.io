@@ -679,16 +679,14 @@ main()
 
 ## Read the results
 
-When the test ends, the **Test Results** tab opens. The number on the tab is
-the number of findings. The first line is a summary such as
-`Failed · gold.rmstest · Arena.rms · 50 maps · 100 assertions · 3 findings on 2 seeds`:
+When the test ends, **Test Results** opens. The number on the tab counts
+findings. The first line summarizes the run.
 
-- the result: **Passed** when the test ran to the end and recorded no
-  finding, **Failed** when it recorded at least one;
-- the test and, when every finding is on the same map, that map;
-- **maps**: how many maps were generated;
-- **assertions**: how many times `expect` or `report` was called;
-- **findings**: how many problems were recorded, and on how many seeds.
+- **Passed** means the test finished without findings. **Failed** means it found at least one problem
+- The test name appears alongside the map name if all findings are on one map
+- **Maps** counts generated maps
+- **Assertions** counts calls to `expect` or `report`
+- **Findings** counts problems and shows how many seeds they affected
 
 If the game would crash on some seeds of the map, a **Game crashes** group
 comes first. It counts the maps the game crashes on and lists each known
@@ -704,7 +702,7 @@ example because it contains the seed), the group is called "Check on line 12"
 and each finding shows its own message.
 
 The findings are indented under their check. Each one shows the values you
-recorded with it, for example `player: 1 · gold_nearby: 4`, and its seed at
+recorded with it, such as `player: 1` and `gold_nearby: 4`, and its seed at
 the right, such as `seed 17`. **Details** under a finding opens a small box
 with your `code`, the line of your test, the map file and the values in full.
 When the same finding is recorded several times on one seed (for example once
@@ -736,9 +734,8 @@ test script has a mistake, a map fails to generate, a limit is reached, or you
 press Stop. Problems shows the line of your test where it stopped, and Output
 explains what happened. If the Test Results tab was already open, it keeps the
 results of the run before and says so at the top ("The latest run stopped with
-an error" or "The latest run was stopped"). While a new run is going, it says
-"A map test is running", with the maps tested so far once the test has asked
-for maps, for example "A map test is running · 12 of 40 maps".
+an error" or "The latest run was stopped"). During a new run, the tab shows
+"A map test is running" and progress such as "12 of 40 maps".
 
 Use `print` freely while you write a test. Everything printed appears under
 the test's line in Output, in a monospace font, in the order your test printed
@@ -841,13 +838,10 @@ failures make it fail.
 
 A quality check reports in three places:
 
-- **Output** shows one group per check, headed by the map, its time and the
-  result (**Passed**, **Warnings** or **Failed**). Each finding names its
-  case and what it found, then on how many maps, the median, the 95th
-  percentile and the highest value, and the worst seeds, for example
-  "Shared resources: Neutral stone is split unevenly between players" and
-  "21 of 29 maps · median 8, 95th percentile 8, highest 9 piles · worst
-  seeds 15, 20, 4". **Passed** lists the cases that found nothing.
+- **Output** groups results by check and shows the map, time and result
+  (**Passed**, **Warnings** or **Failed**). Each finding describes the
+  problem and lists the affected map count, median, 95th percentile,
+  highest value and worst seeds. **Passed** lists cases with no findings
 - **Problems** lists failures as errors and warnings as warnings, under the
   map.
 - **Test Results** groups the findings by case. Each finding ends in its

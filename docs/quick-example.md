@@ -74,4 +74,5 @@ end
 
 <a id="logger-submodule"></a>
 
-[Example with a separate logger file](module-system.md#example-module) · [More overlay examples](render-api-examples.md)
+- [Example with a separate logger file](module-system.md#example-module)
+- [More overlay examples](render-api-examples.md)

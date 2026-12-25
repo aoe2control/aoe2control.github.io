@@ -11,7 +11,8 @@ description: "Build Lua bots and overlays for Age of Empires II: Definitive Edit
 
 CONTROL runs Lua scripts called **modules** inside Age of Empires II: Definitive Edition on 64-bit Windows. A module can read the map, give orders to a player or draw an overlay.
 
-[Install and run your first module](getting-started.md) · [Download CONTROL](https://github.com/aoe2control/AoE2Control/releases) · ZIP password `control`
+- [Download CONTROL](https://github.com/aoe2control/AoE2Control/releases) (ZIP password `control`)
+- [Install and run your first module](getting-started.md)
 
 Use single-player for testing. Replays allow observation. Multiplayer requires cheats, so modules stay off in ranked games.
 
@@ -23,12 +24,12 @@ Use single-player for testing. Replays allow observation. Multiplayer requires c
 | I want to… | Start here |
 |---|---|
 | Run a bot for a player | [Player slots](interface-options.md#player-module-slots) |
-| Write a module | [Highlight villagers](quick-example.md) · [When functions run](lifecycle.md) |
-| Read the game or give orders | [Find objects](facts.md) · [Commands](commands.md) · [Types](types.md) · [Enums](enums.md) |
-| Build my own UI | [Draw an overlay](render-api.md) · [Add buttons](render-api.md#overlay-input) · [Add settings](settings-api.md) |
-| Automate matches | [Launcher options](headless-mode.md) · [Match setup](session-control.md) |
-| Connect another program | [Control a player directly](agent-bridge.md) · [Exchange messages with Lua](ipc-api.md) |
-| Get coding help | [VS Code extension](community.md#vs-code-extension) · [AI reference files](ai-agent-reference.md) |
+| Write a module | [Highlight villagers](quick-example.md), [when functions run](lifecycle.md) |
+| Read the game or give orders | [Find objects](facts.md), [commands](commands.md), [types](types.md), [enums](enums.md) |
+| Build my own UI | [Draw an overlay](render-api.md), [add buttons](render-api.md#overlay-input), [add settings](settings-api.md) |
+| Automate matches | [Launcher options](headless-mode.md), [match setup](session-control.md) |
+| Connect another program | [Control a player directly](agent-bridge.md) or [exchange messages with Lua](ipc-api.md) |
+| Get coding help | [VS Code extension](community.md#vs-code-extension), [AI reference files](ai-agent-reference.md) |
 | Write random maps | [AoE2RMSIDE](aoe2rmside/index.md) |
 
 <div class="video-embed">
