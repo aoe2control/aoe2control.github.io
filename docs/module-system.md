@@ -29,7 +29,7 @@ Reopen the **Module** list to refresh it. CONTROL searches `modules\` and up to 
 |---|---|
 | At different depths | The entry closest to `modules\` |
 | In the same folder | `.main.lua` before `.main.module` |
-| In different folders at the same depth | Neither. Loading fails and lists both files. Rename one. |
+| In different folders at the same depth | Neither. Loading fails and lists both files. Rename one |
 
 ## require behavior
 

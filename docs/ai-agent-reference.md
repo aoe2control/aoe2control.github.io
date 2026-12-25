@@ -56,7 +56,7 @@ Give your coding assistant both files. The **reference** lists Lua functions, ty
 
 ## How to use them
 
-1. Save both files in your Lua project's root folder.
-2. In your assistant's project instructions, tell it to follow `CONTROL_LUA_AGENT_INSTRUCTIONS.md` and look up names in `CONTROL_LUA_ENGINE_REFERENCE.md`.
+1. Save both files in your Lua project's root folder
+2. In your assistant's project instructions, tell it to follow `CONTROL_LUA_AGENT_INSTRUCTIONS.md` and look up names in `CONTROL_LUA_ENGINE_REFERENCE.md`
 
 For a chat assistant, paste both files before describing your module. Refresh both after each CONTROL update.

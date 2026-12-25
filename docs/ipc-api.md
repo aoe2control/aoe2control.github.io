@@ -6,21 +6,21 @@ Want a program to control a player without Lua? Use the [Agent Bridge](agent-bri
 
 ## Try a round trip
 
-1. Save the [Lua example](#lua-example) as `my_module\my_module.main.lua` in [your modules folder](config-location.md).
-2. Assign it to **Player 2** in a two-player skirmish. Let the game clock run.
-3. Run the [Python example](#python-example) with `pywin32` installed. Expect a `pong` reply with the player ID and game time.
+1. Save the [Lua example](#lua-example) as `my_module\my_module.main.lua` in [your modules folder](config-location.md)
+2. Assign it to **Player 2** in a two-player skirmish. Let the game clock run
+3. Run the [Python example](#python-example) with `pywin32` installed. Expect a `pong` reply with the player ID and game time
 
 ## Functions
 
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `IPC.StartServer` | `(pipeName)` | `boolean` | Start a server. See [pipe names](#pipe-names). |
-| `IPC.StopServer` | `()` | `nil` | Stop and discard unread messages. Automatic on unload. |
-| `IPC.Send` | `(message)` | `boolean` | Send to all clients without waiting. See [delivery limits](#limits). |
+| `IPC.StartServer` | `(pipeName)` | `boolean` | Start a server. See [pipe names](#pipe-names) |
+| `IPC.StopServer` | `()` | `nil` | Stop and discard unread messages. Automatic on unload |
+| `IPC.Send` | `(message)` | `boolean` | Send to all clients without waiting. See [delivery limits](#limits) |
 | `IPC.HasMessages` | `()` | `boolean` | Are messages waiting? |
-| `IPC.GetMessages` | `()` | `string[]` | Take all waiting messages, oldest first. Empty if none. |
-| `IPC.WaitForMessage` | `([timeoutMs])` | `string` or `nil` | Take the oldest message. Returns `nil` on timeout, with no server or with Multithreading on. |
-| `IPC.GetStats` | `()` | `table` or `nil` | Read [counters](#limits). Returns `nil` without a server. |
+| `IPC.GetMessages` | `()` | `string[]` | Take all waiting messages, oldest first. Empty if none |
+| `IPC.WaitForMessage` | `([timeoutMs])` | `string` or `nil` | Take the oldest message. Returns `nil` on timeout, with no server or with Multithreading on |
+| `IPC.GetStats` | `()` | `table` or `nil` | Read [counters](#limits). Returns `nil` without a server |
 
 Use `IPC.HasMessages()` and `IPC.GetMessages()` in `Update()`. The default and maximum wait for `IPC.WaitForMessage()` is 500 ms. Waiting counts toward the [one-second limit](limits.md#callback-time-limit).
 
@@ -28,9 +28,9 @@ Use `IPC.HasMessages()` and `IPC.GetMessages()` in `Update()`. The default and m
 
 Pass `"AoE_ML_Pipe"` to Lua. CONTROL strips a leading `\\.\pipe\`. Use 1–200 characters. Avoid `\`, `/` and names starting with `AoE2Control` in any letter case.
 
-- One server per module instance. Reusing the name keeps pending messages. Changing it stops the previous server.
-- Instances with the same name share clients until the last instance stops.
-- `true` means the server started. If Windows refuses the pipe, CONTROL logs the error and retries every second.
+- One server per module instance. Reusing the name keeps pending messages. Changing it stops the previous server
+- Instances with the same name share clients until the last instance stops
+- `true` means the server started. If Windows refuses the pipe, CONTROL logs the error and retries every second
 
 ## Connection security
 
@@ -40,8 +40,8 @@ Clients must run on the same PC under the game's Windows account. Open `\\.\pipe
 
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `ParseJSON` | `(str)` | `any` | Objects and arrays become tables. JSON `null` and invalid input give `nil`. |
-| `ToJSON` | `(value)` | `string` | Nonempty tables indexed 1 through n become arrays. Other tables become objects. Whole numbers become integers. Conversion failure gives `"{}"`. |
+| `ParseJSON` | `(str)` | `any` | Objects and arrays become tables. JSON `null` and invalid input give `nil` |
+| `ToJSON` | `(value)` | `string` | Nonempty tables indexed 1 through n become arrays. Other tables become objects. Whole numbers become integers. Conversion failure gives `"{}"` |
 
 ## Routing model
 
@@ -49,10 +49,10 @@ By default, all instances sharing the pipe receive each message. To reach one, c
 
 | Field | Matches |
 |-------|---------|
-| `instanceId` or `assignedInstanceId` | The module instance id (integer, or a string of digits). |
-| `assignedPlayerId` or `playerId` | The player the module instance controls (integer, or a string of digits). |
-| `moduleName` | The module name (string). |
-| `settingsGroup` | The module instance's settings group (string). |
+| `instanceId` or `assignedInstanceId` | The module instance id (integer, or a string of digits) |
+| `assignedPlayerId` or `playerId` | The player the module instance controls (integer, or a string of digits) |
+| `moduleName` | The module name (string) |
+| `settingsGroup` | The module instance's settings group (string) |
 
 | Client sends | Lua receives |
 |---|---|
@@ -92,12 +92,12 @@ One write equals one message. Empty inbound messages are ignored. Outbound JSON 
 
 | Limit | Value | What happens when it is reached |
 |-------|-------|---------------------------------|
-| Outbound envelope size, including the `\n` | 1 MiB | `IPC.Send` returns `false`. |
-| Messages waiting for one client | 1024 messages or 8 MiB | `IPC.Send` returns `false`. Clients with room still get the message. |
-| Time for a client to read one message | 5 s | The client is disconnected and its unsent messages are dropped. |
-| Inbound message size | 1 MiB | The message is dropped and the client is disconnected. |
-| Inbound messages waiting for Lua | 1024 per module instance | Further messages for that instance are dropped until Lua reads them. |
-| Clients per pipe | 16 | Further clients cannot connect until one disconnects. |
+| Outbound envelope size, including the `\n` | 1 MiB | `IPC.Send` returns `false` |
+| Messages waiting for one client | 1024 messages or 8 MiB | `IPC.Send` returns `false`. Clients with room still get the message |
+| Time for a client to read one message | 5 s | The client is disconnected and its unsent messages are dropped |
+| Inbound message size | 1 MiB | The message is dropped and the client is disconnected |
+| Inbound messages waiting for Lua | 1024 per module instance | Further messages for that instance are dropped until Lua reads them |
+| Clients per pipe | 16 | Further clients cannot connect until one disconnects |
 
 `IPC.GetStats()` groups counts by scope.
 
@@ -200,31 +200,31 @@ finally:
 
 For large reads, `GetMapTilesPtr()` and `GetObjectsPtr()` return a packed buffer address and an **entry count**. An empty buffer gives `0, 0`.
 
-- Copy data before the module requests another buffer in a later callback or unloads. Each call creates a new buffer.
-- Fog rules still apply. Tile counts can exclude unexplored areas. Object buffers include dead objects. Check the alive flag.
-- Entries are little-endian without padding.
+- Copy data before the module requests another buffer in a later callback or unloads. Each call creates a new buffer
+- Fog rules still apply. Tile counts can exclude unexplored areas. Object buffers include dead objects. Check the alive flag
+- Entries are little-endian without padding
 
 ### Tile (8 bytes)
 
 | Offset | Type | Field | Meaning |
 |--------|------|-------|---------|
-| 0 | `uint16` | `x` | Tile x. |
-| 2 | `uint16` | `y` | Tile y. |
-| 4 | `uint8` | `terrain` | Terrain ID (`Terrain` enum). |
-| 5 | `uint8` | `elevation` | Elevation level. |
-| 6 | `uint8` | `isVisible` | `1` if the tile is visible now, `0` if explored but under fog. |
-| 7 | `uint8` | `flags` | Bit 0 means walkable. Bit 1 means land units can cross the terrain regardless of objects. |
+| 0 | `uint16` | `x` | Tile x |
+| 2 | `uint16` | `y` | Tile y |
+| 4 | `uint8` | `terrain` | Terrain ID (`Terrain` enum) |
+| 5 | `uint8` | `elevation` | Elevation level |
+| 6 | `uint8` | `isVisible` | `1` if the tile is visible now, `0` if explored but under fog |
+| 7 | `uint8` | `flags` | Bit 0 means walkable. Bit 1 means land units can cross the terrain regardless of objects |
 
 ### Object (12 bytes)
 
 | Offset | Type | Field | Meaning |
 |--------|------|-------|---------|
-| 0 | `uint32` | `id` | Object ID. |
-| 4 | `uint16` | `unitObjectType` | Object type (`UnitObjectType` enum). |
-| 6 | `uint16` | `x` | Tile x the object stands on. |
-| 8 | `uint16` | `y` | Tile y the object stands on. |
-| 10 | `uint8` | `playerId` | Owner player id, or `255` without an owner. |
-| 11 | `uint8` | `flags` | Bit 0 means alive. |
+| 0 | `uint32` | `id` | Object ID |
+| 4 | `uint16` | `unitObjectType` | Object type (`UnitObjectType` enum) |
+| 6 | `uint16` | `x` | Tile x the object stands on |
+| 8 | `uint16` | `y` | Tile y the object stands on |
+| 10 | `uint8` | `playerId` | Owner player id, or `255` without an owner |
+| 11 | `uint8` | `flags` | Bit 0 means alive |
 
 ### Share buffer locations
 

@@ -16,13 +16,13 @@ To hide CONTROL or unload it, use [`SetEngineUIVisibility` or `UnloadEngine`](co
 
 | Function | Returns | When to use it |
 |---|---|---|
-| `DispatchStartGame()` | `boolean` | In the menu, start the current setup. From a match end screen, reuse the setup, map source and seed request. From a replay end screen, play it again. |
-| `DispatchRestartGame()` | `boolean` | Restart a running or finished single-player game or replay. |
-| `DispatchResignGame()` | `boolean` | Resign a live match. Unavailable in replays. |
-| `DispatchQuitGame()` | `boolean` | Leave a single-player match for the menu. Unavailable in replays. |
-| `GetAvailableSaveFiles()` | `string[]` | Read file names from the game's load list. |
-| `DispatchLoadGame(saveGameFileName)` | `boolean` | Outside a match, pass an exact listed file name without a path. `.aoe2record` loads a replay. |
-| `GetCurrentGameOptions()` | `GameOptions` or `nil` | Read the current or next setup. |
+| `DispatchStartGame()` | `boolean` | In the menu, start the current setup. From a match end screen, reuse the setup, map source and seed request. From a replay end screen, play it again |
+| `DispatchRestartGame()` | `boolean` | Restart a running or finished single-player game or replay |
+| `DispatchResignGame()` | `boolean` | Resign a live match. Unavailable in replays |
+| `DispatchQuitGame()` | `boolean` | Leave a single-player match for the menu. Unavailable in replays |
+| `GetAvailableSaveFiles()` | `string[]` | Read file names from the game's load list |
+| `DispatchLoadGame(saveGameFileName)` | `boolean` | Outside a match, pass an exact listed file name without a path. `.aoe2record` loads a replay |
+| `GetCurrentGameOptions()` | `GameOptions` or `nil` | Read the current or next setup |
 
 Multiplayer blocks start, restart, quit and load. A running match or missing setup blocks a new start. Wait for any pending start or quit to finish before requesting another.
 
@@ -38,12 +38,12 @@ Use `SetRandomMapSource()` and `SetRandomMapSeed()` on [GameOptions](game-option
 
 | Function | Returns | Description |
 |----------|---------|-------------|
-| `GetRandomMapControlCapabilities()` | `table` | Returns which random-map features work on this game build. |
-| `GetRandomMapStartStatus()` | `table` | Returns whether a new match can start now, and why not. |
-| `RefreshRandomMapSources()` | `number` or `nil` | Makes the game reload its list of random maps. Returns the new catalog generation. |
-| `GetAvailableRandomMapSources()` | `RandomMapSource[]` | Returns the random maps in the current list. |
-| `GetEffectiveRandomMapSeed()` | `number` or `nil` | Returns the map seed of the running match. |
-| `GetEffectiveRandomMapSource()` | `RandomMapSource` or `nil` | Returns the random map of the running match. |
+| `GetRandomMapControlCapabilities()` | `table` | Returns which random-map features work on this game build |
+| `GetRandomMapStartStatus()` | `table` | Returns whether a new match can start now, and why not |
+| `RefreshRandomMapSources()` | `number` or `nil` | Makes the game reload its list of random maps. Returns the new catalog generation |
+| `GetAvailableRandomMapSources()` | `RandomMapSource[]` | Returns the random maps in the current list |
+| `GetEffectiveRandomMapSeed()` | `number` or `nil` | Returns the map seed of the running match |
+| `GetEffectiveRandomMapSource()` | `RandomMapSource` or `nil` | Returns the random map of the running match |
 
 Refresh in the menu or on a single-player end screen. A replay, multiplayer game, running match, pending start or quit, or unreadable list gives `nil`. Check `[RMS_CONTROL]` in the log.
 
@@ -55,19 +55,19 @@ Refresh in the menu or on a single-player end screen. A replay, multiplayer game
 
 | Field | Meaning |
 |-------|---------|
-| `apiVersion` | `1`. |
-| `capabilityRevision` | `2`. |
-| `freshStart` | `DispatchStartGame()` can start a new match from an end screen. |
-| `requestedSeed` | `GameOptions` seed methods work. |
-| `effectiveSeed` | `GetEffectiveRandomMapSeed()` works. |
-| `sourceCatalog` | `GetAvailableRandomMapSources()` works. |
-| `refresh` | `RefreshRandomMapSources()` works. |
-| `selection` | `SetRandomMapSource()` works. |
-| `effectiveSource` | `GetEffectiveRandomMapSource()` works. |
-| `sourceIdentity`, `authoredSourceHash` | Same as `sourceCatalog`. |
-| `explicitQuitThenStart` | Same as `freshStart`. |
-| `structuredStartStatus` | Always `true`. |
-| `directPath`, `inlineSource`, `atomicFreshStart` | Always `false`. Lua cannot load a map script from an arbitrary path or from a string. |
+| `apiVersion` | `1` |
+| `capabilityRevision` | `2` |
+| `freshStart` | `DispatchStartGame()` can start a new match from an end screen |
+| `requestedSeed` | `GameOptions` seed methods work |
+| `effectiveSeed` | `GetEffectiveRandomMapSeed()` works |
+| `sourceCatalog` | `GetAvailableRandomMapSources()` works |
+| `refresh` | `RefreshRandomMapSources()` works |
+| `selection` | `SetRandomMapSource()` works |
+| `effectiveSource` | `GetEffectiveRandomMapSource()` works |
+| `sourceIdentity`, `authoredSourceHash` | Same as `sourceCatalog` |
+| `explicitQuitThenStart` | Same as `freshStart` |
+| `structuredStartStatus` | Always `true` |
+| `directPath`, `inlineSource`, `atomicFreshStart` | Always `false`. Lua cannot load a map script from an arbitrary path or from a string |
 
 ### Start status
 
@@ -75,24 +75,24 @@ Check `GetRandomMapStartStatus().canStart` before starting a new match.
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `canStart` | `boolean` | `true` when `DispatchStartGame()` can start a new match now. |
-| `code` | `string` | `"ready"`, or the reason a match cannot start. |
-| `optionsAvailable` | `boolean` | `GetCurrentGameOptions()` has a setup. |
-| `sessionActive` | `boolean` | A single-player match is running. |
-| `multiplayer` | `boolean` | The game is in multiplayer. |
-| `replay` | `boolean` | A replay is loaded. |
-| `lifecycleTransitionPending` | `boolean` | A start or quit is still in progress. After `DispatchQuitGame()` it stays `true` until the main menu shows. |
-| `cleanStartContract` | `string` | Always `"explicit-quit-then-start"`. |
-| `capabilityRevision` | `number` | `2`. |
+| `canStart` | `boolean` | `true` when `DispatchStartGame()` can start a new match now |
+| `code` | `string` | `"ready"`, or the reason a match cannot start |
+| `optionsAvailable` | `boolean` | `GetCurrentGameOptions()` has a setup |
+| `sessionActive` | `boolean` | A single-player match is running |
+| `multiplayer` | `boolean` | The game is in multiplayer |
+| `replay` | `boolean` | A replay is loaded |
+| `lifecycleTransitionPending` | `boolean` | A start or quit is still in progress. After `DispatchQuitGame()` it stays `true` until the main menu shows |
+| `cleanStartContract` | `string` | Always `"explicit-quit-then-start"` |
+| `capabilityRevision` | `number` | `2` |
 
 | `code` | What to do |
 |---|---|
-| `ready` | Start the match. |
-| `explicit_clean_end_required` | Call `DispatchQuitGame()` first. |
-| `lifecycle_transition_pending`, `rms_session_safety_unknown`, `rms_session_safety_changing` | Check again later. |
-| `game_options_unavailable` | Wait for a setup. |
-| `multiplayer_not_supported`, `replay_not_supported` | Return to single-player setup. |
-| `fresh_start_capability_unavailable` | Check [capabilities](#capabilities). |
+| `ready` | Start the match |
+| `explicit_clean_end_required` | Call `DispatchQuitGame()` first |
+| `lifecycle_transition_pending`, `rms_session_safety_unknown`, `rms_session_safety_changing` | Check again later |
+| `game_options_unavailable` | Wait for a setup |
+| `multiplayer_not_supported`, `replay_not_supported` | Return to single-player setup |
+| `fresh_start_capability_unavailable` | Check [capabilities](#capabilities) |
 
 ### `RandomMapSource`
 
@@ -100,14 +100,14 @@ Each map has read-only properties. `source.DisplayName` and `source:GetDisplayNa
 
 | Property | Type | Meaning |
 |----------|------|---------|
-| `DisplayName` | `string` | The map's name. For a local mod file, the file name without `.rms`. |
-| `NativeMapId` | `number` | The game's map id. |
-| `SourceKind` | `string` | `"game-catalog"` for maps in the game's list, `"local-mod"` for `.rms` files in a local mod. |
-| `ModIdentity` | `string` or `nil` | The local mod's folder name in lower case, for local mod maps. |
-| `ResolvedPath` | `string` or `nil` | The full path of the `.rms` file, when known. |
-| `SourceIdentity` | `string` | An id that stays the same for the same map across refreshes. |
-| `AuthoredSourceSha256` | `string` or `nil` | The SHA-256 hash of a local mod's `.rms` file, up to 16 MiB. |
-| `CatalogGeneration` | `number` | The catalog generation this value belongs to. |
+| `DisplayName` | `string` | The map's name. For a local mod file, the file name without `.rms` |
+| `NativeMapId` | `number` | The game's map id |
+| `SourceKind` | `string` | `"game-catalog"` for maps in the game's list, `"local-mod"` for `.rms` files in a local mod |
+| `ModIdentity` | `string` or `nil` | The local mod's folder name in lower case, for local mod maps |
+| `ResolvedPath` | `string` or `nil` | The full path of the `.rms` file, when known |
+| `SourceIdentity` | `string` | An id that stays the same for the same map across refreshes |
+| `AuthoredSourceSha256` | `string` or `nil` | The SHA-256 hash of a local mod's `.rms` file, up to 16 MiB |
+| `CatalogGeneration` | `number` | The catalog generation this value belongs to |
 
 Save local `.rms` files under the folder below, then refresh the list. CONTROL reads the files in place.
 

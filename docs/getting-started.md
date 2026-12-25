@@ -8,10 +8,10 @@ You need 64-bit Windows and Age of Empires II: Definitive Edition. Start with a 
 
 ## Installation
 
-1. [Download CONTROL](https://github.com/aoe2control/AoE2Control/releases) and extract `AoE2Control.exe`. The ZIP password is `control`.
-2. Start AoE2: DE. Leave the game window open and visible.
-3. Run `AoE2Control.exe`. When it shows **Ready to Start**, click **START**.
-4. Wait for **Ready**. The CONTROL menu opens in the game.
+1. [Download CONTROL](https://github.com/aoe2control/AoE2Control/releases) and extract `AoE2Control.exe` with the password `control`
+2. Start AoE2: DE and keep the game window visible
+3. Run `AoE2Control.exe` and click **START** when it says **Ready to Start**
+4. Wait for **Ready** and the CONTROL menu to appear in the game
 
 **Shift** shows or hides the menu. **Delete** unloads CONTROL. Change either key under **KEYBINDS**.
 
@@ -35,9 +35,12 @@ end
 
 ## Attach the module
 
-1. Open **DEBUG → Show Log**. Leave **Tournament Mode** off so `Log()` works.
-2. Under **MODULES → Player 1 → Module**, choose `hello` or your own module. Keep **Enabled** on for both MODULES and Player 1.
-3. Start a single-player match. For `hello`, look for **Ready for player 1** in the log once the game clock starts.
+1. Leave **Tournament Mode** off and open **DEBUG → Show Log**
+2. Enable both **MODULES** and **Player 1**
+3. Under **MODULES → Player 1 → Module**, choose `hello` or your own module
+4. Start a single-player match
+
+With `hello`, look for **Ready for player 1** in the log once the game clock starts.
 
 **Missing from the list?** Check that the file is `modules\hello\hello.main.lua` and Windows hasn't added `.txt`. Reopen the **Module** list to refresh it.
 

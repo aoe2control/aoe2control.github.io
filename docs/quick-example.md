@@ -34,15 +34,15 @@ function Render()
 end
 ```
 
-1. Choose `villagers` under **MODULES → Player 1 → Module**. Enable both MODULES and Player 1.
-2. Start a single-player match and look at your villagers.
-3. Open **VILLAGERS [P1]**. Toggle **Highlight** or pick a new **Color**. The overlay changes immediately.
+1. Choose `villagers` under **MODULES → Player 1 → Module**. Enable both MODULES and Player 1
+2. Start a single-player match and look at your villagers
+3. Open **VILLAGERS [P1]**. Toggle **Highlight** or pick a new **Color**. The overlay changes immediately
 
 ## What this example covers
 
-- `Load()` adds the [menu controls](settings-api.md).
-- `Render()` reads those settings and draws each frame.
-- `GetAssignedPlayer()` limits the search to the player you chose. [Commands](commands.md) such as training a villager go in `Update()`.
+- `Load()` adds the [menu controls](settings-api.md)
+- `Render()` reads those settings and draws each frame
+- `GetAssignedPlayer()` limits the search to the player you chose. [Commands](commands.md) such as training a villager go in `Update()`
 
 ### Tournament Mode and Multithreading
 

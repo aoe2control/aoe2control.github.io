@@ -26,14 +26,14 @@ For two vectors of the same type, `+`, `-`, `*` and `/` work component by compon
 
 | Method | Returns | Result |
 |---|---|---|
-| `Length()` | `number` | Vector length. |
-| `LengthSqr()` | `number` | Squared length. |
-| `Normalize()` | `nil` | Changes the vector to length 1. Leaves lengths below `0.00001` alone. |
-| `Normalized()` | Same vector type | A copy scaled to length 1. |
-| `Dot(other)` | `number` | Dot product. `Vector3.Dot(a, b)` also works. |
-| `IsNearlyZero()` | `boolean` | Every component has an absolute value below `0.000001`. |
-| `Lerp(target, alpha)` | Same vector type | Linear interpolation from this vector (`0`) to `target` (`1`). |
-| `Distance(other)` | `number` | Distance between the two points. |
+| `Length()` | `number` | Vector length |
+| `LengthSqr()` | `number` | Squared length |
+| `Normalize()` | `nil` | Changes the vector to length 1. Leaves lengths below `0.00001` alone |
+| `Normalized()` | Same vector type | A copy scaled to length 1 |
+| `Dot(other)` | `number` | Dot product. `Vector3.Dot(a, b)` also works |
+| `IsNearlyZero()` | `boolean` | Every component has an absolute value below `0.000001` |
+| `Lerp(target, alpha)` | Same vector type | Linear interpolation from this vector (`0`) to `target` (`1`) |
+| `Distance(other)` | `number` | Distance between the two points |
 
 ## Color
 
@@ -49,15 +49,15 @@ local orange = Color("#FF8000")
 
 | Constructor | Result |
 |-------------|--------|
-| `Color.new()` | Transparent black. |
-| `Color.new(r, g, b, a?)` with integers | 0–255 per channel. Default alpha 255. |
-| `Color.new(r, g, b, a?)` with floats | 0–1 per channel. Default alpha 1. |
-| `Color.new(hex)` | `#RRGGBB` or `#RRGGBBAA`, with or without `#`. Invalid strings give opaque white. |
+| `Color.new()` | Transparent black |
+| `Color.new(r, g, b, a?)` with integers | 0–255 per channel. Default alpha 255 |
+| `Color.new(r, g, b, a?)` with floats | 0–1 per channel. Default alpha 1 |
+| `Color.new(hex)` | `#RRGGBB` or `#RRGGBBAA`, with or without `#`. Invalid strings give opaque white |
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `Color.Parse(hex)` | `Color` | Same as `Color.new(hex)`. |
-| `Color.HSV(h, s, v, a?)` | `Color` | Hue, saturation and value from 0 to 1. Default alpha 1. |
+| `Color.Parse(hex)` | `Color` | Same as `Color.new(hex)` |
+| `Color.HSV(h, s, v, a?)` | `Color` | Hue, saturation and value from 0 to 1. Default alpha 1 |
 
 ## Game types
 
@@ -75,28 +75,28 @@ Unless [Modules See Everything](interface-options.md#perspective-and-visibility)
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetId()` | `number` | Object ID. |
-| `GetObjectType()` | `ObjectType` | Category such as building, resource or projectile. |
-| `GetUnitObjectType()` | `UnitObjectType` | Type ID. |
-| `GetClass()` | `UnitClass` | Class ID. |
-| `GetOwningPlayer()` | `Player` | Owner. |
-| `GetTypeName()` | `string` | Type name in the game's language, e.g. `Villager`. Empty if missing. |
-| `GetName()` | `string` | Current graphic, e.g. `Villager Male (Idle)`. Changes with activity. Empty if missing. |
-| `GetGraphicFileName()` | `string` | Current graphic file, e.g. `u_vil_male_villager_idleA_x1`. Empty if missing. |
-| `GetSprite()` | `table` or `nil` | Current [graphic and animation details](#sprites), if available. |
+| `GetId()` | `number` | Object ID |
+| `GetObjectType()` | `ObjectType` | Category such as building, resource or projectile |
+| `GetUnitObjectType()` | `UnitObjectType` | Type ID |
+| `GetClass()` | `UnitClass` | Class ID |
+| `GetOwningPlayer()` | `Player` | Owner |
+| `GetTypeName()` | `string` | Type name in the game's language, e.g. `Villager`. Empty if missing |
+| `GetName()` | `string` | Current graphic, e.g. `Villager Male (Idle)`. Changes with activity. Empty if missing |
+| `GetGraphicFileName()` | `string` | Current graphic file, e.g. `u_vil_male_villager_idleA_x1`. Empty if missing |
+| `GetSprite()` | `table` or `nil` | Current [graphic and animation details](#sprites), if available |
 
 #### Visibility and health
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `IsVisible()` | `boolean` | Visible tile or **Modules See Everything**. Safe even if the object is gone. |
-| `IsExplored()` | `boolean` | Explored or visible tile. Always safe to call. |
-| `IsAlive()` | `boolean` | Finished and alive. False for foundations and dead units. |
-| `IsFoundation()` | `boolean` | Unfinished building (`ObjectData.STATUS` is 0). |
-| `GetHitpoints()` | `number` | Current hit points. |
-| `GetMaxHitpoints()` | `number` | Maximum hit points. |
-| `GetAttribute(attribute, damageType?)` | `number` or `nil` | Current `ObjectAttribute`. Default `damageType` is 0. |
-| `GetObjectData(objectData)` | `number` or `nil` | Current `ObjectData` field. |
+| `IsVisible()` | `boolean` | Visible tile or **Modules See Everything**. Safe even if the object is gone |
+| `IsExplored()` | `boolean` | Explored or visible tile. Always safe to call |
+| `IsAlive()` | `boolean` | Finished and alive. False for foundations and dead units |
+| `IsFoundation()` | `boolean` | Unfinished building (`ObjectData.STATUS` is 0) |
+| `GetHitpoints()` | `number` | Current hit points |
+| `GetMaxHitpoints()` | `number` | Maximum hit points |
+| `GetAttribute(attribute, damageType?)` | `number` or `nil` | Current `ObjectAttribute`. Default `damageType` is 0 |
+| `GetObjectData(objectData)` | `number` or `nil` | Current `ObjectData` field |
 
 In a [game-state copy](limits.md#game-state-copy), missing fields give `nil`. Available attributes include `HITPOINTS`, `RADIUS_X`, `RADIUS_Y` and [combat values](limits.md#combat-values-in-the-copy).
 
@@ -104,24 +104,24 @@ In a [game-state copy](limits.md#game-state-copy), missing fields give `nil`. Av
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetPosition()` | `Vector3` | World position. |
-| `GetCurrentMapTile()` | `MapTile` or `nil` | Tile under the object. |
-| `GetGarrisonObject()` | `Object` or `nil` | Host of a garrisoned unit. |
-| `GetDirection()` | `Vector3` | Facing direction with `z = 0`. In flight, the projectile's unit vector along the ground. |
-| `IsIdle()` | `boolean` | Game marks the unit idle (`ObjectData.IDLING`). |
-| `IsMoving()` | `boolean` | Following a path. False for immobile objects. |
-| `IsScouting()` | `boolean` | Auto-scouting. |
-| `GetPath()` | `Vector3[]` | Waypoints the unit follows. Empty when stationary. |
-| `CalculatePath(targetPos)` | `Vector3[]` | Path to a `Vector3` for this object's size. Uses the game's path with **Modules See Everything** or [known terrain and obstacles](facts.md#placement-and-paths-in-the-fog) otherwise. |
+| `GetPosition()` | `Vector3` | World position |
+| `GetCurrentMapTile()` | `MapTile` or `nil` | Tile under the object |
+| `GetGarrisonObject()` | `Object` or `nil` | Host of a garrisoned unit |
+| `GetDirection()` | `Vector3` | Facing direction with `z = 0`. In flight, the projectile's unit vector along the ground |
+| `IsIdle()` | `boolean` | Game marks the unit idle (`ObjectData.IDLING`) |
+| `IsMoving()` | `boolean` | Following a path. False for immobile objects |
+| `IsScouting()` | `boolean` | Auto-scouting |
+| `GetPath()` | `Vector3[]` | Waypoints the unit follows. Empty when stationary |
+| `CalculatePath(targetPos)` | `Vector3[]` | Path to a `Vector3` for this object's size. Uses the game's path with **Modules See Everything** or [known terrain and obstacles](facts.md#placement-and-paths-in-the-fog) otherwise |
 
 #### Targets and projectiles
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetTargetPosition()` | `Vector3` | Unit AI target with `z = 0`. Zero vector without unit AI. |
-| `GetTargetObject()` | `Object` or `nil` | Object targeted by the unit AI. |
-| `GetActionTargetPosition()` | `Vector3` or `nil` | Current action's target, if any. For projectiles, the aim point before the accuracy roll. |
-| `GetImpactPosition()` | `Vector3` or `nil` | Fixed flight target after aim correction and accuracy roll. Requires CONTROL 1.2.0 or later. |
+| `GetTargetPosition()` | `Vector3` | Unit AI target with `z = 0`. Zero vector without unit AI |
+| `GetTargetObject()` | `Object` or `nil` | Object targeted by the unit AI |
+| `GetActionTargetPosition()` | `Vector3` or `nil` | Current action's target, if any. For projectiles, the aim point before the accuracy roll |
+| `GetImpactPosition()` | `Vector3` or `nil` | Fixed flight target after aim correction and accuracy roll. Requires CONTROL 1.1.6 or later |
 
 `GetImpactPosition()` includes the lead on a moving target and any miss. The point stays fixed in flight (`z = 0`). A hit stops the projectile. A miss can travel up to 2 tiles farther. Units, buildings or higher ground can stop it early. The result is `nil` before launch, for shots without a fixed direction and for other objects.
 
@@ -133,12 +133,12 @@ When CONTROL can't read an action, order or path, the target object and action p
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `name` | `string` | Graphic name. Same as `GetName()`. |
-| `fileName` | `string` | Graphic file. Same as `GetGraphicFileName()`. |
-| `facet` | `number` | Direction starting at 0. Ignore when `facetCount` is 1. |
-| `facetCount` | `number` | Number of directions, e.g. 16 for a villager or 1 for a town center. |
-| `frameCount` | `number` | Frames per cycle in one direction. |
-| `frameDuration` | `number` | Seconds per frame at normal game speed. `0` for graphics without animation. |
+| `name` | `string` | Graphic name. Same as `GetName()` |
+| `fileName` | `string` | Graphic file. Same as `GetGraphicFileName()` |
+| `facet` | `number` | Direction starting at 0. Ignore when `facetCount` is 1 |
+| `facetCount` | `number` | Number of directions, e.g. 16 for a villager or 1 for a town center |
+| `frameCount` | `number` | Frames per cycle in one direction |
+| `frameDuration` | `number` | Seconds per frame at normal game speed. `0` for graphics without animation |
 
 ### MapTile
 
@@ -146,15 +146,15 @@ Use `GetMapTile`, `GetAllMapTiles`, `Object:GetCurrentMapTile()` or `Constructio
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetPosition()` | `Vector2` | Tile coordinates `(x, y)`. |
-| `GetTerrain()` | `Terrain` | Terrain ID or `Terrain.UNKNOWN` if unexplored. |
-| `GetElevation()` | `number` | Height or 0 if unexplored. |
-| `GetTileVisibility()` | `TileVisibility` | Visibility for the assigned player. |
-| `IsBuildable()` | `boolean` or `nil` | Can an outpost fit here? Checks terrain, slope, objects and units. Gives `nil` in a [game-state copy](limits.md#game-state-copy). Use `CheckPlacement` for a specific building. |
-| `IsWalkable()` | `boolean` | Can land units stand here? Counts terrain and obstacles like trees and buildings. Ignores units. |
-| `IsNavigatable()` | `boolean` | Does the terrain alone allow land movement? False for water. |
-| `GetObjectCount()` | `number` | Object count or 0 unless `TileVisibility.VISIBLE`. |
-| `GetObjects()` | `Object[]` | Objects on a visible tile. Empty otherwise. |
+| `GetPosition()` | `Vector2` | Tile coordinates `(x, y)` |
+| `GetTerrain()` | `Terrain` | Terrain ID or `Terrain.UNKNOWN` if unexplored |
+| `GetElevation()` | `number` | Height or 0 if unexplored |
+| `GetTileVisibility()` | `TileVisibility` | Visibility for the assigned player |
+| `IsBuildable()` | `boolean` or `nil` | Can an outpost fit here? Checks terrain, slope, objects and units. Gives `nil` in a [game-state copy](limits.md#game-state-copy). Use `CheckPlacement` for a specific building |
+| `IsWalkable()` | `boolean` | Can land units stand here? Counts terrain and obstacles like trees and buildings. Ignores units |
+| `IsNavigatable()` | `boolean` | Does the terrain alone allow land movement? False for water |
+| `GetObjectCount()` | `number` | Object count or 0 unless `TileVisibility.VISIBLE` |
+| `GetObjects()` | `Object[]` | Objects on a visible tile. Empty otherwise |
 
 In live play, all three tile checks give false on unexplored ground. In the [fog](facts.md#placement-and-paths-in-the-fog), only known obstacles count. Units can walk under the edges of a town center. You can't build anywhere on its footprint.
 
@@ -168,39 +168,39 @@ With **Modules See Everything** off, only the assigned player exposes attributes
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetId()` | `number` | Player ID. |
-| `GetPlayerName()` | `string` | Player name. |
-| `GetPlayerType()` | `PlayerType` | Player type. |
-| `GetColor()` | `Color` | Player color. |
-| `GetCivilizationId()` | `number` | Civilization ID or 0 if unknown. |
-| `GetCivilizationName()` | `string` | Civilization name or an empty string. |
-| `IsAlliedWith(player)` | `boolean` | Allied with another `Player`. |
-| `IsEnemyTo(player)` | `boolean` | Enemy of another `Player`. |
-| `HasWon()` | `boolean` | Won the finished match or replay. |
+| `GetId()` | `number` | Player ID |
+| `GetPlayerName()` | `string` | Player name |
+| `GetPlayerType()` | `PlayerType` | Player type |
+| `GetColor()` | `Color` | Player color |
+| `GetCivilizationId()` | `number` | Civilization ID or 0 if unknown |
+| `GetCivilizationName()` | `string` | Civilization name or an empty string |
+| `IsAlliedWith(player)` | `boolean` | Allied with another `Player` |
+| `IsEnemyTo(player)` | `boolean` | Enemy of another `Player` |
+| `HasWon()` | `boolean` | Won the finished match or replay |
 
 #### Camera and selection
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetCameraPosition()` | `Vector2` | Camera position. |
-| `GetMouseHoveredObject()` | `Object` or `nil` | Object under the cursor. |
-| `GetSelectedObject()` | `Object` or `nil` | Last object selected. |
-| `GetSelectedObjectCount()` | `number` | Selection size. |
+| `GetCameraPosition()` | `Vector2` | Camera position |
+| `GetMouseHoveredObject()` | `Object` or `nil` | Object under the cursor |
+| `GetSelectedObject()` | `Object` or `nil` | Last object selected |
+| `GetSelectedObjectCount()` | `number` | Selection size |
 
 #### Units and buildings
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetPlayerObjects()` | `Object[]` | Player's objects. |
-| `GetObjectsByTypes(unitTypes)` | `Object[]` | Any type in `unitTypes`. |
-| `GetObjectsByMostCommonType(unitTypes)` | `Object[]` | The most numerous type from `unitTypes`. |
-| `GetObjectsByClass(unitClass)` | `Object[]` | Objects in a `UnitClass`. |
-| `GetObjectsByClassDeadInclusive(unitClass)` | `Object[]` | Also includes dead objects, e.g. dead livestock. |
-| `GetFoundations()` | `Object[]` | Unfinished buildings. |
-| `GetTownCenters()` | `Object[]` | Town centers. |
-| `GetUnitTypeCount(id)` | `number` | Units of this type. |
-| `CountObjectsByTypes(unitTypes)` | `number` | Size of `GetObjectsByTypes` without creating the list. |
-| `CountObjectsByClass(unitClass)` | `number` | Size of `GetObjectsByClass` without creating the list. |
+| `GetPlayerObjects()` | `Object[]` | Player's objects |
+| `GetObjectsByTypes(unitTypes)` | `Object[]` | Any type in `unitTypes` |
+| `GetObjectsByMostCommonType(unitTypes)` | `Object[]` | The most numerous type from `unitTypes` |
+| `GetObjectsByClass(unitClass)` | `Object[]` | Objects in a `UnitClass` |
+| `GetObjectsByClassDeadInclusive(unitClass)` | `Object[]` | Also includes dead objects, e.g. dead livestock |
+| `GetFoundations()` | `Object[]` | Unfinished buildings |
+| `GetTownCenters()` | `Object[]` | Town centers |
+| `GetUnitTypeCount(id)` | `number` | Units of this type |
+| `CountObjectsByTypes(unitTypes)` | `number` | Size of `GetObjectsByTypes` without creating the list |
+| `CountObjectsByClass(unitClass)` | `number` | Size of `GetObjectsByClass` without creating the list |
 
 #### Economy and research
 
@@ -208,27 +208,27 @@ Each cost list contains one `{ resourceId = ResourceType, amount = number }` ent
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `IsObjectTypeAvailable(unitObjectType)` | `boolean` | Player can obtain this unit or building type. |
-| `CanAfford(id, isBuilding?)` | `boolean` | Checks resources and population space. Set `isBuilding` to `true` to skip population. Check availability separately. |
-| `GetObjectCost(unitObjectType, costMultiplier?)` | cost list | Current unit or building cost times `costMultiplier` (default 1). |
-| `GetResearchState(technology)` | `ResearchState` | Current research state. |
-| `GetTechCost(technology)` | cost list | Current technology cost. |
-| `CanAffordResearch(technology)` | `boolean` | Can pay for the technology. |
-| `CanResearch(technology)` | `boolean` | Can start and pay for research now. |
-| `IsTechnologyResearched(technology)` | `boolean` | Research complete. |
-| `GetFarmReseedQueue()` | `number` | Farms or pastures waiting for reseeding (0–40). |
-| `GetFishTrapRebuildQueue()` | `number` | Fish traps waiting for rebuilding (0–40). |
-| `IsAutoFarmReseedEnabled()` | `boolean` | Automatic reseeding is on. |
-| `IsAutoFishTrapRebuildEnabled()` | `boolean` | Automatic rebuilding is on. |
+| `IsObjectTypeAvailable(unitObjectType)` | `boolean` | Player can obtain this unit or building type |
+| `CanAfford(id, isBuilding?)` | `boolean` | Checks resources and population space. Set `isBuilding` to `true` to skip population. Check availability separately |
+| `GetObjectCost(unitObjectType, costMultiplier?)` | cost list | Current unit or building cost times `costMultiplier` (default 1) |
+| `GetResearchState(technology)` | `ResearchState` | Current research state |
+| `GetTechCost(technology)` | cost list | Current technology cost |
+| `CanAffordResearch(technology)` | `boolean` | Can pay for the technology |
+| `CanResearch(technology)` | `boolean` | Can start and pay for research now |
+| `IsTechnologyResearched(technology)` | `boolean` | Research complete |
+| `GetFarmReseedQueue()` | `number` | Farms or pastures waiting for reseeding (0–40) |
+| `GetFishTrapRebuildQueue()` | `number` | Fish traps waiting for rebuilding (0–40) |
+| `IsAutoFarmReseedEnabled()` | `boolean` | Automatic reseeding is on |
+| `IsAutoFishTrapRebuildEnabled()` | `boolean` | Automatic rebuilding is on |
 
 #### Attributes, facts and AI goals
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `GetAttribute(attribute)` | `number` | Value of a `PlayerAttribute`. |
-| `GetFact(fact, parameter?)` | `number` or `nil` | [Fact](facts.md) for this player. Default parameter 0. Missing facts in a copy give `nil`. |
-| `GetGoal(goalId)` | `number` or `nil` | [AI goal](commands.md#ai-goals) 1–16384. Requires a computer player with a script, read access and a valid ID. |
-| `GetGoals(firstGoalId, lastGoalId)` | `table` or `nil` | Inclusive range. `values[1]` holds the first goal. Same requirements as `GetGoal`. |
+| `GetAttribute(attribute)` | `number` | Value of a `PlayerAttribute` |
+| `GetFact(fact, parameter?)` | `number` or `nil` | [Fact](facts.md) for this player. Default parameter 0. Missing facts in a copy give `nil` |
+| `GetGoal(goalId)` | `number` or `nil` | [AI goal](commands.md#ai-goals) 1–16384. Requires a computer player with a script, read access and a valid ID |
+| `GetGoals(firstGoalId, lastGoalId)` | `table` or `nil` | Inclusive range. `values[1]` holds the first goal. Same requirements as `GetGoal` |
 
 ## Visibility example
 
@@ -264,15 +264,15 @@ These helpers manage the assigned player's economy. Create them in `Init()` and 
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `Update()` | `nil` | Refreshes all lists. Removed objects drop out automatically. |
-| `GetConvertibleLivestock(position, radius)` | `Object[]` | Visible, living Gaia livestock within `radius` tiles of a `Vector3`. |
-| `GetOwnedLivestock()` | `Object[]` | Your livestock, dead or alive. |
-| `GetDeadLivestock(position, radius)` | `Object[]` | Your dead livestock within `radius` tiles. |
-| `GetForage()` | `Object[]` | Forage bushes. |
-| `GetFarms()` | `Object[]` | Your farms. |
-| `GetTrees()` | `Object[]` | Trees. |
-| `GetGold()` | `Object[]` | Gold mines. |
-| `GetStone()` | `Object[]` | Stone mines. |
+| `Update()` | `nil` | Refreshes all lists. Removed objects drop out automatically |
+| `GetConvertibleLivestock(position, radius)` | `Object[]` | Visible, living Gaia livestock within `radius` tiles of a `Vector3` |
+| `GetOwnedLivestock()` | `Object[]` | Your livestock, dead or alive |
+| `GetDeadLivestock(position, radius)` | `Object[]` | Your dead livestock within `radius` tiles |
+| `GetForage()` | `Object[]` | Forage bushes |
+| `GetFarms()` | `Object[]` | Your farms |
+| `GetTrees()` | `Object[]` | Trees |
+| `GetGold()` | `Object[]` | Gold mines |
+| `GetStone()` | `Object[]` | Stone mines |
 
 ### VillagerOccupation
 
@@ -282,15 +282,15 @@ These helpers manage the assigned player's economy. Create them in `Init()` and 
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `Update()` | `nil` | After `ResourceTracker:Update()`, assign idle villagers to the most understaffed job. One per call with **Sequential Actions**. |
-| `GetVillagerCount()` | `number` | Total villagers. |
-| `GetVillagerCount(profession)` | `number` | Villagers in a `VillagerProfession`. |
-| `GetIdleVillagerCount()` | `number` | Size of `GetIdleVillagers()`. |
-| `GetAllVillagers()` | `Object[]` | All villagers. |
-| `GetIdleVillagers()` | `Object[]` | Idle villagers except reserved builders. |
-| `RequestVillagers(amount, position, urgency)` | `Object[]` | Pick up to `amount` for a `Vector3` position without giving orders. Skips reserved builders. See urgency below. |
-| `AssignVillagers(villagers)` | `nil` | Assign a list of objects or IDs to the most understaffed jobs. |
-| `AssignVillager(villager)` | `nil` | Assign one `Object` now. |
+| `Update()` | `nil` | After `ResourceTracker:Update()`, assign idle villagers to the most understaffed job. One per call with **Sequential Actions** |
+| `GetVillagerCount()` | `number` | Total villagers |
+| `GetVillagerCount(profession)` | `number` | Villagers in a `VillagerProfession` |
+| `GetIdleVillagerCount()` | `number` | Size of `GetIdleVillagers()` |
+| `GetAllVillagers()` | `Object[]` | All villagers |
+| `GetIdleVillagers()` | `Object[]` | Idle villagers except reserved builders |
+| `RequestVillagers(amount, position, urgency)` | `Object[]` | Pick up to `amount` for a `Vector3` position without giving orders. Skips reserved builders. See urgency below |
+| `AssignVillagers(villagers)` | `nil` | Assign a list of objects or IDs to the most understaffed jobs |
+| `AssignVillager(villager)` | `nil` | Assign one `Object` now |
 
 `UrgencyLevel.HIGH` picks the closest villagers. `MEDIUM` favors jobs above their target share. `LOW` picks only from those jobs.
 
@@ -298,44 +298,44 @@ These helpers manage the assigned player's economy. Create them in `Init()` and 
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `SetPriorities(wood, food, gold, stone)` | `nil` | Set weights as integers from 0 to 1,000,000. |
-| `GetPriorityPercentage(profession)` | `number` | Target share as a **whole percent**, 0–100. |
-| `SetPriorityPercentage(profession, share)` | `nil` | Set a **fraction**, e.g. `0.5` for 50%. Capped at `0.99`. Other jobs keep their relative shares. |
-| `ResetPriorities()` | `nil` | Reset each weight to 1. |
-| `RebalanceVillagers()` | `nil` | Reassign working villagers to match the targets. |
+| `SetPriorities(wood, food, gold, stone)` | `nil` | Set weights as integers from 0 to 1,000,000 |
+| `GetPriorityPercentage(profession)` | `number` | Target share as a **whole percent**, 0–100 |
+| `SetPriorityPercentage(profession, share)` | `nil` | Set a **fraction**, e.g. `0.5` for 50%. Capped at `0.99`. Other jobs keep their relative shares |
+| `ResetPriorities()` | `nil` | Reset each weight to 1 |
+| `RebalanceVillagers()` | `nil` | Reassign working villagers to match the targets |
 
 #### Set limits and distances
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `SetLivestockVillagerLimit(limit)` | `nil` | Use up to 6 villagers by default before trying forage. |
-| `SetForageVillagerLimit(limit)` | `nil` | Use up to 8 by default before trying farms. |
-| `SetFarmMaxTownCenterDistance(distance)` | `nil` | Maximum tiles from a town center's edge. Default 1. |
-| `SetFarmMaxMillDistance(distance)` | `nil` | Maximum tiles from a mill's edge. Default 1. |
-| `SetProfessionBuildingRange(profession, range)` | `nil` | Drop-off range in tiles. Default 8. |
+| `SetLivestockVillagerLimit(limit)` | `nil` | Use up to 6 villagers by default before trying forage |
+| `SetForageVillagerLimit(limit)` | `nil` | Use up to 8 by default before trying farms |
+| `SetFarmMaxTownCenterDistance(distance)` | `nil` | Maximum tiles from a town center's edge. Default 1 |
+| `SetFarmMaxMillDistance(distance)` | `nil` | Maximum tiles from a mill's edge. Default 1 |
+| `SetProfessionBuildingRange(profession, range)` | `nil` | Drop-off range in tiles. Default 8 |
 
-- **Food** uses livestock, forage, then farms. If all are full, villagers exceed the forage limit first, then the livestock limit.
-- **Wood, gold and stone** use the nearest resource with a camp in range. If none qualify, a linked `ConstructionPlacement` requests a camp at the nearest resource and sends the villager there.
+- **Food** uses livestock, forage, then farms. If all are full, villagers exceed the forage limit first, then the livestock limit
+- **Wood, gold and stone** use the nearest resource with a camp in range. If none qualify, a linked `ConstructionPlacement` requests a camp at the nearest resource and sends the villager there
 
 ### ConstructionPlacement
 
 `ConstructionPlacement.new(villagerOccupation)` reserves builders so they won't receive gathering orders.
 
-- Use a `UnitObjectType` for `structureType` and a `Vector3` for `targetPos`.
-- `padding` leaves 1 free tile around new buildings by default. Set `bypassTownCenterPadding` to `true` to ignore the extra space around town centers.
-- Unexplored tiles are blocked. [Unseen obstacles](facts.md#placement-and-paths-in-the-fog) may be missing.
+- Use a `UnitObjectType` for `structureType` and a `Vector3` for `targetPos`
+- `padding` leaves 1 free tile around new buildings by default. Set `bypassTownCenterPadding` to `true` to ignore the extra space around town centers
+- Unexplored tiles are blocked. [Unseen obstacles](facts.md#placement-and-paths-in-the-fog) may be missing
 
 #### Build now
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `Update()` | `nil` | Refresh the grid and process requests. Call before placing buildings on each update. |
-| `SetTownCenterPadding(padding)` | `nil` | Keep 0–1024 tiles free around town centers. Default 3. |
-| `BuildStructure(structureType, builderUnitId, targetPos, direction?, padding?, bypassTownCenterPadding?)` | `boolean` | Search near `targetPos`. True if the builder received the order. |
-| `BuildStructure(structureType, targetPos, direction?, padding?, bypassTownCenterPadding?)` | `boolean` | Use the closest villager. |
-| `BuildStructureAtTown(structureType, targetPos?, padding?, bypassTownCenterPadding?)` | `boolean` | Finish an existing building or build near town. See below. |
-| `FindBestPosition(structureType, targetPos, direction, padding, bypassTownCenterPadding?)` | `Vector3` | Preview a spot using `PlacementDirection`. Returns `(-1, -1, -1)` if none fits. |
-| `GetValidFarmPlacementTile()` | `MapTile` or `nil` | Free farm tile near a town center, then a mill. Uses `VillagerOccupation` distances. With the Agent Bridge active, the [game-state copy](limits.md#game-state-copy) gives `nil`. |
+| `Update()` | `nil` | Refresh the grid and process requests. Call before placing buildings on each update |
+| `SetTownCenterPadding(padding)` | `nil` | Keep 0–1024 tiles free around town centers. Default 3 |
+| `BuildStructure(structureType, builderUnitId, targetPos, direction?, padding?, bypassTownCenterPadding?)` | `boolean` | Search near `targetPos`. True if the builder received the order |
+| `BuildStructure(structureType, targetPos, direction?, padding?, bypassTownCenterPadding?)` | `boolean` | Use the closest villager |
+| `BuildStructureAtTown(structureType, targetPos?, padding?, bypassTownCenterPadding?)` | `boolean` | Finish an existing building or build near town. See below |
+| `FindBestPosition(structureType, targetPos, direction, padding, bypassTownCenterPadding?)` | `Vector3` | Preview a spot using `PlacementDirection`. Returns `(-1, -1, -1)` if none fits |
+| `GetValidFarmPlacementTile()` | `MapTile` or `nil` | Free farm tile near a town center, then a mill. Uses `VillagerOccupation` distances. With the Agent Bridge active, the [game-state copy](limits.md#game-state-copy) gives `nil` |
 
 For `BuildStructure`, `direction` accepts a `PlacementDirection` or a `Vector3`. CONTROL tries that side first, then all sides. The default `PlacementDirection.Center` tries all sides.
 
@@ -345,16 +345,16 @@ For `BuildStructure`, `direction` accepts a `PlacementDirection` or a `Vector3`.
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `QueueBuildingRequest(structureType, targetPosition, priority?, padding?, bypassTownCenterPadding?, builderUnitId?, requireScouting?)` | `nil` | Build near the target. Scouting defaults to on. |
-| `QueueBuildingRequestAtTown(structureType, priority?, padding?, bypassTownCenterPadding?, builderUnitId?, requireScouting?)` | `nil` | Build near the first town center. Scouting defaults to off. |
-| `ProcessBuildingRequests()` | `nil` | Work on up to 3 requests, highest priority first. |
-| `IsStructureTypeQueued(structureType)` | `boolean` | Type already requested or under construction. |
-| `IsUnitAssignedToBuilding(unitId)` | `boolean` | Builder reserved for a request. |
+| `QueueBuildingRequest(structureType, targetPosition, priority?, padding?, bypassTownCenterPadding?, builderUnitId?, requireScouting?)` | `nil` | Build near the target. Scouting defaults to on |
+| `QueueBuildingRequestAtTown(structureType, priority?, padding?, bypassTownCenterPadding?, builderUnitId?, requireScouting?)` | `nil` | Build near the first town center. Scouting defaults to off |
+| `ProcessBuildingRequests()` | `nil` | Work on up to 3 requests, highest priority first |
+| `IsStructureTypeQueued(structureType)` | `boolean` | Type already requested or under construction |
+| `IsUnitAssignedToBuilding(unitId)` | `boolean` | Builder reserved for a request |
 
-- Default priority is `BuildingRequestPriority.MEDIUM`. The default builder ID (`-1`) picks the nearest villager.
-- With `requireScouting`, the builder walks within 5 tiles first. Requests expire after 45 seconds of scouting or 60 seconds total.
-- A request ends after the order goes out and the foundation appears or the builder starts work.
-- CONTROL skips busy builders and duplicate building types already requested or under construction. Farms can repeat.
+- Default priority is `BuildingRequestPriority.MEDIUM`. The default builder ID (`-1`) picks the nearest villager
+- With `requireScouting`, the builder walks within 5 tiles first. Requests expire after 45 seconds of scouting or 60 seconds total
+- A request ends after the order goes out and the foundation appears or the builder starts work
+- CONTROL skips busy builders and duplicate building types already requested or under construction. Farms can repeat
 
 ## Examples
 

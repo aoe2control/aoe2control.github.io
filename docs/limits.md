@@ -74,9 +74,9 @@ Keep frame-by-frame work small. Measure elapsed time with `GetClockMs()` or insp
 
 Modules can use Lua 5.4's `base`, `string`, `table` and `math` libraries.
 
-- Unavailable libraries include `io`, `os`, `debug`, `coroutine`, `utf8` and `package`.
-- Removed functions include `load`, `loadfile`, `dofile`, `module` and `collectgarbage`.
-- Use [CONTROL's `require`](module-system.md#require-behavior) to load files. Use `Log()` to write to the log window.
+- Unavailable libraries include `io`, `os`, `debug`, `coroutine`, `utf8` and `package`
+- Removed functions include `load`, `loadfile`, `dofile`, `module` and `collectgarbage`
+- Use [CONTROL's `require`](module-system.md#require-behavior) to load files. Use `Log()` to write to the log window
 
 ## Game API timing
 
@@ -119,14 +119,14 @@ The `Update()` methods of `ResourceTracker`, `VillagerOccupation` and `Construct
 
 | What changes | Result |
 |---|---|
-| `GetFact`, `Player:GetFact`, `Object:GetObjectData` | Missing data gives `nil`. |
-| `GetObjectTypeData` | Only `TRAIN_SITE` and `CLASS` are available. |
-| `GetObjectTypeAttribute`, `Object:GetAttribute` | Only `RADIUS_X`, `RADIUS_Y` and [combat values](#combat-values-in-the-copy). Objects also have `HITPOINTS`. |
-| `CheckPlacement`, `CanPlaceObject`, `MapTile:IsBuildable` | Return `nil`. |
-| `GetMapTile` | Unexplored tiles give `nil` unless **Modules See Everything** is on. |
-| `CalculatePath`, `Object:CalculatePath` | Follow explored walkable tiles. Both endpoints must qualify or the path is empty. |
-| `GetObjectsInArea` | Checks exact positions. Results can include foundations and dead objects. |
-| Garrisoned units | Use the host's position. `GetGarrisonObject()` identifies the host. Only identity, class, type, owner, position and `IsAlive()` carry data. Other reads give default values. |
+| `GetFact`, `Player:GetFact`, `Object:GetObjectData` | Missing data gives `nil` |
+| `GetObjectTypeData` | Only `TRAIN_SITE` and `CLASS` are available |
+| `GetObjectTypeAttribute`, `Object:GetAttribute` | Only `RADIUS_X`, `RADIUS_Y` and [combat values](#combat-values-in-the-copy). Objects also have `HITPOINTS` |
+| `CheckPlacement`, `CanPlaceObject`, `MapTile:IsBuildable` | Return `nil` |
+| `GetMapTile` | Unexplored tiles give `nil` unless **Modules See Everything** is on |
+| `CalculatePath`, `Object:CalculatePath` | Follow explored walkable tiles. Both endpoints must qualify or the path is empty |
+| `GetObjectsInArea` | Checks exact positions. Results can include foundations and dead objects |
+| Garrisoned units | Use the host's position. `GetGarrisonObject()` identifies the host. Only identity, class, type, owner, position and `IsAlive()` carry data. Other reads give default values |
 
 #### Combat values in the copy
 
@@ -136,7 +136,7 @@ These `ObjectAttribute` values include the owner's upgrades.
 |---|---|
 | Attack and defense | `SHOWN_ATTACK`, `SHOWN_MELEE_ARMOR`, `SPEED_OF_ATTACK`, `HIT_CHANCE` |
 | Range and movement | `WEAPON_RANGE`, `MINIMUM_WEAPON_RANGE`, `LINE_OF_SIGHT`, `SPEED` |
-| By damage class | `WEAPON` and `ARMOR`. Missing classes give `nil`. |
+| By damage class | `WEAPON` and `ARMOR`. Missing classes give `nil` |
 
 `GetObjectTypeAttribute` covers types you own, have queued or can make. `Object:GetAttribute` covers your objects of those types and other players' visible objects.
 
@@ -150,7 +150,7 @@ See [pipe limits and overflow behavior](ipc-api.md#limits).
 |-------|-------|
 | Request | 1 MiB |
 | Response | 16 MiB |
-| Programs per player | 1 session. Expires after 30 seconds of inactivity. |
+| Programs per player | 1 session. Expires after 30 seconds of inactivity |
 | Actions per `act` request | 32 |
 | Pending actions per player | 64 |
 | Actors per action | 256 |

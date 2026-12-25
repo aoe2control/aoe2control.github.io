@@ -402,9 +402,9 @@ Returned by `MapTile:GetTileVisibility()`. With the **Modules See Everything** s
 
 | Name | Value | Meaning |
 |------|-------|---------|
-| `UNEXPLORED` | `0` | The assigned player has never seen the tile. |
-| `VISIBLE` | `15` | The tile is visible now. |
-| `EXPLORED` | `128` | The tile was seen before but is not visible now. |
+| `UNEXPLORED` | `0` | The assigned player has never seen the tile |
+| `VISIBLE` | `15` | The tile is visible now |
+| `EXPLORED` | `128` | The tile was seen before but is not visible now |
 
 ### PlacementResult
 
@@ -412,14 +412,14 @@ Returned by `MapTile:GetTileVisibility()`. With the **Modules See Everything** s
 
 | Name | Value | Meaning |
 |------|-------|---------|
-| `CAN_PLACE` | `0` | The object can be placed there. |
-| `TERRAIN_EDGE` | `1` | The terrain under the centre or edge does not fit the type. |
-| `TERRAIN` | `2` | The terrain is not allowed for the type. |
-| `SLOPE` | `3` | The ground is too steep. |
-| `UNEXPLORED` | `5` | None of the footprint is explored. |
-| `BLOCKED` | `6` | An object is in the way. |
-| `OUTSIDE_MAP` | `7` | The footprint leaves the map. |
-| `MAP_BOUNDARY` | `11` | A game-mode boundary refuses the spot. |
+| `CAN_PLACE` | `0` | The object can be placed there |
+| `TERRAIN_EDGE` | `1` | The terrain under the centre or edge does not fit the type |
+| `TERRAIN` | `2` | The terrain is not allowed for the type |
+| `SLOPE` | `3` | The ground is too steep |
+| `UNEXPLORED` | `5` | None of the footprint is explored |
+| `BLOCKED` | `6` | An object is in the way |
+| `OUTSIDE_MAP` | `7` | The footprint leaves the map |
+| `MAP_BOUNDARY` | `11` | A game-mode boundary refuses the spot |
 
 ### ObjectAttribute
 

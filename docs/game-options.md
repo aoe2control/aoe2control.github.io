@@ -46,9 +46,9 @@ Read a setting with the first method. To change it, pass the listed type to the 
 | `GetPlayersCount()` | `SetPlayersCount(playersCount)` | `number` |
 | `GetLocation()` | `SetLocation(location)` | `OptionsLocation` |
 
-- `GetGameMode()` gives `OptionsGameMode.UNAVAILABLE` for unknown modes. `SetGameMode()` rejects that value and invalid numbers.
-- `GetLocation()` reports the selected map or pool before play and the actual map during play. `SetLocation()` clears a [custom pool](#custom-random-map-pools).
-- `GetPlayersCount()` counts active slots. `GetPopulation()` gives the population limit.
+- `GetGameMode()` gives `OptionsGameMode.UNAVAILABLE` for unknown modes. `SetGameMode()` rejects that value and invalid numbers
+- `GetLocation()` reports the selected map or pool before play and the actual map during play. `SetLocation()` clears a [custom pool](#custom-random-map-pools)
+- `GetPlayersCount()` counts active slots. `GetPopulation()` gives the population limit
 
 ### On/off settings
 
@@ -56,7 +56,7 @@ Both methods use Boolean values. Watch the reversed meaning of **Team Together**
 
 | Getter | Setter | Option |
 |--------|--------|--------|
-| `GetTeamsNotTogether()` | `SetTeamsNotTogether(value)` | `true` when **Team Together** is off. |
+| `GetTeamsNotTogether()` | `SetTeamsNotTogether(value)` | `true` when **Team Together** is off |
 | `GetRecordGame()` | `SetRecordGame(value)` | **Record Game** |
 | `GetTeamPositions()` | `SetTeamPositions(value)` | **Team Positions** |
 | `GetFullTechTree()` | `SetFullTechTree(value)` | **Full Tech Tree** |
@@ -85,14 +85,14 @@ Keep slot 0 human in single-player. Slots at or above `GetPlayersCount()` close 
 
 | Method | Returns | Use |
 |---|---|---|
-| `GetPlayerAI(playerIndex)` | `string` or `nil` | Script name for a computer slot. Otherwise `nil`. |
-| `SetPlayerAI(playerIndex, name)` | `boolean` | Makes the slot a computer that runs the named AI script. |
-| `GetAvailableAIs()` | table of `AIScript` | The AI scripts the lobby offers, in the lobby's order. |
+| `GetPlayerAI(playerIndex)` | `string` or `nil` | Script name for a computer slot. Otherwise `nil` |
+| `SetPlayerAI(playerIndex, name)` | `boolean` | Makes the slot a computer that runs the named AI script |
+| `GetAvailableAIs()` | table of `AIScript` | The AI scripts the lobby offers, in the lobby's order |
 
 Each `AIScript` has two fields.
 
-- `Name` is the case-sensitive file name without `.ai`. `PromiDE` is the default AI and `RandomGame` is “AI (CD version)”. Unknown names fail and log an error.
-- `Source` is `"builtin"` (game), `"install"` (installation folder) or `"custom"` (profile or enabled mod).
+- `Name` is the case-sensitive file name without `.ai`. `PromiDE` is the default AI and `RandomGame` is “AI (CD version)”. Unknown names fail and log an error
+- `Source` is `"builtin"` (game), `"install"` (installation folder) or `"custom"` (profile or enabled mod)
 
 `GetAvailableAIs()` scans folders each time and may list duplicates. With **Multithreading** on, the list is empty and `SetPlayerAI` returns `false`.
 
@@ -158,11 +158,11 @@ A seed is the number the map generator starts with. Set the source and seed in s
 
 | Method | Returns | Use |
 |---|---|---|
-| `GetRandomMapSeed()` | `number` or `nil` | The fixed seed set with `SetRandomMapSeed()`, or `nil` when the game picks the seed. |
-| `SetRandomMapSeed(seed)` | `boolean` | Sets a fixed map seed, `0` to `4294967295`, for the next match. |
-| `ClearRandomMapSeed()` | `boolean` | Removes the fixed seed. The game picks the seed again. |
-| `GetRandomMapSource()` | `RandomMapSource` or `nil` | The selected random map script, or `nil`. |
-| `SetRandomMapSource(source)` | `boolean` | Selects a random map script returned by `GetAvailableRandomMapSources()`. |
+| `GetRandomMapSeed()` | `number` or `nil` | The fixed seed set with `SetRandomMapSeed()`, or `nil` when the game picks the seed |
+| `SetRandomMapSeed(seed)` | `boolean` | Sets a fixed map seed, `0` to `4294967295`, for the next match |
+| `ClearRandomMapSeed()` | `boolean` | Removes the fixed seed. The game picks the seed again |
+| `GetRandomMapSource()` | `RandomMapSource` or `nil` | The selected random map script, or `nil` |
+| `SetRandomMapSource(source)` | `boolean` | Selects a random map script returned by `GetAvailableRandomMapSources()` |
 
 Writes fail during a match, replay, multiplayer game, start or quit. Check [`requestedSeed` and `selection`](session-control.md#capabilities) for support. After refreshing the map list, [choose a fresh source](session-control.md#random-map-control).
 

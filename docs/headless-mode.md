@@ -27,11 +27,11 @@ Use a space or `=` between an option and its value. Quote paths containing space
 
 | Option | Effect |
 |---|---|
-| `--headless` | Print progress and exit after startup. |
-| `--timeout-ms` | Wait up to 120000 ms by default. Accepts integers 1–4294967295. A previous startup or unload can add a second wait of the same length. |
-| `--override-settings` | Replace `settings.ini` before launch. |
-| `--override-module` | Install a file or folder under `modules\` before launch. |
-| `--rmside-status-json` and `--rmside-ui=hidden` | Use together with `--headless` and no overrides. Print JSON and hide CONTROL's menu and module drawings. |
+| `--headless` | Print progress and exit after startup |
+| `--timeout-ms` | Wait up to 120000 ms by default. Accepts integers 1–4294967295. A previous startup or unload can add a second wait of the same length |
+| `--override-settings` | Replace `settings.ini` before launch |
+| `--override-module` | Install a file or folder under `modules\` before launch |
+| `--rmside-status-json` and `--rmside-ui=hidden` | Use together with `--headless` and no overrides. Print JSON and hide CONTROL's menu and module drawings |
 
 ## RMS IDE endpoint
 
@@ -70,7 +70,7 @@ A trailing `\` or `\.` is ignored. The source folder cannot contain CONTROL's co
 For normal headless launches, redirected output is UTF-8. Progress lines can change. Read the exit code and last line.
 
 ```text
-v1.2.0
+v1.1.6
 Scanning...
 Checking game startup...
 Waiting for connection...
@@ -85,26 +85,26 @@ All four results below return **0**. Later in-game checks can find more problems
 
 | Last line | Meaning |
 |---|---|
-| `Ready` | CONTROL started. |
-| `Already Running!` | This version was already active. |
-| `Ready - Partially outdated` | Some functions are unavailable. Check for an update. |
-| `Ready - Requires update` | Important functions are unavailable. Wait for a compatible release. |
+| `Ready` | CONTROL started |
+| `Already Running!` | This version was already active |
+| `Ready - Partially outdated` | Some functions are unavailable. Check for an update |
+| `Ready - Requires update` | Important functions are unavailable. Wait for a compatible release |
 
 ## Exit codes
 
 | Code | What to check |
 |---:|---|
-| 0 | Read the [last line](#output) for warnings. |
-| 1 | Another launcher is running. |
-| 2 | Check argument names, values and combinations. |
-| 3 | Check override paths. Restart the game if CONTROL is already running. |
-| 4 | Startup failed. Read the final error message. |
-| 5 | A different version is running or an earlier start failed. Restart the game. |
-| 6 | `Process not found`. Start AoE2: DE. |
-| 7 | `Game window not ready`. Restore or enlarge the window. |
-| 8 | The launcher couldn't load CONTROL into the game. |
-| 9 | The launcher reached `--timeout-ms` during startup or unload. |
-| 10 | RMS IDE couldn't use the pipe. See [RMS IDE endpoint](#rms-ide-endpoint). |
+| 0 | Read the [last line](#output) for warnings |
+| 1 | Another launcher is running |
+| 2 | Check argument names, values and combinations |
+| 3 | Check override paths. Restart the game if CONTROL is already running |
+| 4 | Startup failed. Read the final error message |
+| 5 | A different version is running or an earlier start failed. Restart the game |
+| 6 | `Process not found`. Start AoE2: DE |
+| 7 | `Game window not ready`. Restore or enlarge the window |
+| 8 | The launcher couldn't load CONTROL into the game |
+| 9 | The launcher reached `--timeout-ms` during startup or unload |
+| 10 | RMS IDE couldn't use the pipe. See [RMS IDE endpoint](#rms-ide-endpoint) |
 
 For `Offset Error`, wait for a compatible release. Include the row numbers and [`diagnostics\latest.json`](config-location.md) when reporting the error.
 

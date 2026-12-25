@@ -11,7 +11,7 @@ Controls appear in call order. A default applies only the first time you add a k
 | `Settings.AddBool` | `(key, defaultValue)` | Checkbox |
 | `Settings.AddInt` | `(key, defaultValue, minValue, maxValue)` | Whole-number slider |
 | `Settings.AddFloat` | `(key, defaultValue, minValue, maxValue)` | Decimal slider |
-| `Settings.AddDropdown` | `(key, defaultValue, options)` | List of strings with no gaps. Choose a default from the list. |
+| `Settings.AddDropdown` | `(key, defaultValue, options)` | List of strings with no gaps. Choose a default from the list |
 | `Settings.AddKeybind` | `(key, defaultVkCode)` | Shortcut picker, for example `Key.Tab` |
 | `Settings.AddColor` | `(key, defaultColor)` | [Color](types.md#color) picker |
 | `Settings.AddTooltip` | `(key, tooltip)` | Help text on hover |
