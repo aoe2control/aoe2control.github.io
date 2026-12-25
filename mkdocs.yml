@@ -39,7 +39,7 @@ markdown_extensions:
 
 extra:
   discord: "https://discord.gg/DENDVuWq5t"
-  version: "1.1"
+  version: "1.2"
   generator: false
   social:
     - icon: fontawesome/brands/discord

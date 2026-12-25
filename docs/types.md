@@ -121,7 +121,7 @@ In a [game-state copy](limits.md#game-state-copy), missing fields give `nil`. Av
 | `GetTargetPosition()` | `Vector3` | Unit AI target with `z = 0`. Zero vector without unit AI. |
 | `GetTargetObject()` | `Object` or `nil` | Object targeted by the unit AI. |
 | `GetActionTargetPosition()` | `Vector3` or `nil` | Current action's target, if any. For projectiles, the aim point before the accuracy roll. |
-| `GetImpactPosition()` | `Vector3` or `nil` | Fixed flight target after aim correction and accuracy roll. See below. |
+| `GetImpactPosition()` | `Vector3` or `nil` | Fixed flight target after aim correction and accuracy roll. Requires CONTROL 1.2.0 or later. |
 
 `GetImpactPosition()` includes the lead on a moving target and any miss. The point stays fixed in flight (`z = 0`). A hit stops the projectile. A miss can travel up to 2 tiles farther. Units, buildings or higher ground can stop it early. The result is `nil` before launch, for shots without a fixed direction and for other objects.
 

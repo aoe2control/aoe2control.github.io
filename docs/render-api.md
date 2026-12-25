@@ -36,7 +36,7 @@ For rounded corners, use `roundingCornersFlags = 0` for all or add the flags you
 
 ## Overlay input
 
-Keep the CONTROL menu closed. Draw your own controls and register them **every frame** in `Render()`. Registrations take effect after that frame.
+**Requires CONTROL 1.2.0 or later.** Draw your own controls and register them **every frame** in `Render()`. Registrations take effect after that frame. The CONTROL menu can stay closed.
 
 | Function | Returns | Behavior |
 |----------|---------|----------|
